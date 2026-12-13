@@ -48,6 +48,11 @@
 
 Alur **Baseline → Improvement → Comparison → Model terpilih** (rincian `ml/README.md`):
 
+> **Catatan (22 Nov 2026):** angka di bagian ini adalah hasil run tahap 9, sebelum perbaikan K51 dan K58, dan
+> dibiarkan sebagai catatan sejarah. Angka run final `final2_tahap10__20261116`: Silhouette 0,211, DBI 1,274,
+> CH 102, ARI antar seed 0,91, cluster 121/117/88/71/59/31, baseline aturan 0,053–0,068, fitur eksternal
+> menurunkan Silhouette K=6 menjadi 0,181. Lihat `docs/bukti/26_ml_perbandingan.txt` dan `docs/ringkasan_ml.md`.
+
 1. **Baseline** aturan manual 3 kelompok: Silhouette 0,064–0,069, DBI 2,19–2,51 (tergantung ruang fitur).
 2. **Percobaan 1 (v1, 7 fitur apa adanya):** aturan pemilihan awal memilih Agglomerative K=3 (Silhouette 0,357)
    tetapi cluster-nya 436/16/35 — memisahkan pencilan (kelengkapan < 100%, anomali tinggi), bukan profil.

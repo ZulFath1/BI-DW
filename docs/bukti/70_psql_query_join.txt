@@ -1,0 +1,26 @@
+# Bukti 70_query_join - dibuat 2026-12-13 15:54 +0800 dari stack utama (baca saja), batch scheduled__2026-12-09T18:00:00+00:00
+# Perintah: docker compose exec -T postgres psql -U etl_user -d posyandu_dw -e -f - < sql/validasi/lampiran/70_query_join.sql
+SELECT k.nama_kecamatan AS kecamatan,
+       count(DISTINCT p.posyandu_id) AS posyandu,
+       sum(f.sasaran) AS sasaran, sum(f.cakupan) AS cakupan,
+       round(100.0 * sum(f.cakupan) / sum(f.sasaran), 1) AS persen_cakupan
+FROM dw.fact_kunjungan_bulanan f
+JOIN dw.dim_posyandu p USING (posyandu_key)
+JOIN dw.dim_kelurahan k ON k.kelurahan_key = p.kelurahan_key
+JOIN dw.dim_waktu w USING (waktu_key)
+JOIN dw.dim_kelompok_sasaran ks USING (kelompok_key)
+JOIN dw.dim_status_data s USING (status_key)
+WHERE w.tahun = 2025 AND ks.nama_kelompok = 'Bayi Balita' AND s.nama_status = 'Terlapor'
+  AND f.flag_anomali & 1 = 0 AND f.cakupan IS NOT NULL
+GROUP BY ROLLUP (k.nama_kecamatan)
+ORDER BY k.nama_kecamatan NULLS LAST;
+      kecamatan      | posyandu | sasaran | cakupan | persen_cakupan 
+---------------------+----------+---------+---------+----------------
+ BANJARMASIN BARAT   |       95 |   62023 |   35257 |           56.8
+ BANJARMASIN SELATAN |      105 |   64470 |   43264 |           67.1
+ BANJARMASIN TENGAH  |       84 |   41374 |   22510 |           54.4
+ BANJARMASIN TIMUR   |      102 |   40126 |   21034 |           52.4
+ BANJARMASIN UTARA   |      101 |   75782 |   44557 |           58.8
+                     |      487 |  283775 |  166622 |           58.7
+(6 rows)
+

@@ -1,0 +1,17 @@
+# Bukti 75 - potongan docs/bukti/30_uji_pemulihan.txt bagian 1 dan 2 (uji pemulihan 16 Nov 2026), tanpa perubahan isi
+## Uji pemulihan bencana — 2026-11-16 15:50:31 +0800
+backup tersedia (backup/output/db):
+20261116_135053
+20261116_140048
+20261116_155021
+## 1. Stack kosong: hanya postgres + datalake; data/source kosong
+tabel dw/mart: 0
+## 2. Restore + verifikasi
+backup dipakai: db/20261116_155021
+database posyandu_dw: dipulihkan dari 20261116_155021/posyandu_dw.dump (3,211,914 byte)
+database airflow: dipulihkan dari 20261116_155021/airflow.dump (208,986 byte)
+raw zone: 17 objek diunggah ulang, 0 sudah ada (bucket raw)
+database: 44 tabel dibandingkan (jumlah baris), 23 tabel dw/mart dibandingkan isinya (md5)
+raw zone: 17 objek dibandingkan (sha256)
+VERIFIKASI LULUS: data identik dengan backup
+RTO (stack kosong -> data terverifikasi): 18 detik

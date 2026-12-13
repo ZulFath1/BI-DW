@@ -21,7 +21,7 @@ from playwright.sync_api import sync_playwright
 
 AIRFLOW = "http://airflow-apiserver:8080"
 LAKE = "http://datalake:9001"
-DASH = "http://dashboard:8501"
+DASH = "http://dashboard:8501/?samarkan=1"  # nama posyandu diganti nomor (isi dataset privat tidak masuk gambar)
 DAG = "posyandu_pipeline"
 UKURAN = {"width": 1600, "height": 1000}
 
@@ -116,7 +116,74 @@ def dashboard(p, args) -> None:
         print("disimpan", f"{40 + i}_dashboard_{i + 1}.png")
 
 
+def dashboard_2026(p, args) -> None:
+    """Tahun 2026 (data belum lengkap): pilih tahun di sidebar, potret tab Tren yang menandai bulan < 80% melapor."""
+    page = p.chromium.launch().new_context(viewport={"width": 1600, "height": 1100}).new_page()
+    page.goto(DASH, wait_until="networkidle")
+    page.wait_for_timeout(8000)
+    page.locator('[data-testid="stSidebar"] [data-testid="stSelectbox"]').first.click()
+    page.get_by_role("option", name="2026", exact=True).click()
+    page.wait_for_timeout(6000)
+    page.get_by_role("tab", name="Tren cakupan").click()
+    page.wait_for_timeout(5000)
+    page.screenshot(path="/bukti/50_dashboard_2026_tren.png", full_page=True)
+    print("disimpan 50_dashboard_2026_tren.png")
+
+
+def dashboard_k(p, args) -> None:
+    """Tab ML: buka panel 'Alasan memilih K' dan potret panel itu saja."""
+    page = p.chromium.launch().new_context(viewport={"width": 1600, "height": 1100}).new_page()
+    page.goto(DASH, wait_until="networkidle")
+    page.wait_for_timeout(8000)
+    page.get_by_role("tab", name="Posyandu prioritas (ML)").click()
+    page.wait_for_timeout(3000)
+    panel = page.locator('[data-testid="stExpander"]').filter(has_text="Alasan memilih K")
+    panel.locator("summary").click()
+    page.wait_for_timeout(4000)
+    panel.scroll_into_view_if_needed()
+    panel.screenshot(path="/bukti/51_dashboard_alasan_k.png")
+    print("disimpan 51_dashboard_alasan_k.png")
+
+
+def dashboard_tren(p, args) -> None:
+    """Tab Tren: potret grafik perbandingan antartahun (pendukung insight 1)."""
+    page = p.chromium.launch().new_context(viewport={"width": 1600, "height": 1100}).new_page()
+    page.goto(DASH, wait_until="networkidle")
+    page.wait_for_timeout(8000)
+    page.get_by_role("tab", name="Tren cakupan").click()
+    page.wait_for_timeout(5000)
+    g = page.locator('[data-testid="stPlotlyChart"]').filter(has_text="antartahun").first
+    g.scroll_into_view_if_needed()
+    page.wait_for_timeout(1500)
+    g.screenshot(path="/bukti/55_dashboard_tren_antartahun.png")
+    print("disimpan 55_dashboard_tren_antartahun.png")
+
+
+def dashboard_penuh(p, args) -> None:
+    """Setiap tab dashboard satu halaman penuh (lampiran 9). Streamlit menggulir di dalam container, jadi tinggi
+    viewport diperbesar sampai seluruh isi tab terlihat, lalu dipotret. Nama posyandu disamarkan (?samarkan=1)."""
+    page = p.chromium.launch().new_context(viewport={"width": 1600, "height": 1100}).new_page()
+    page.goto(DASH, wait_until="networkidle")
+    page.wait_for_timeout(8000)
+    tab = ["Ringkasan & insight", "Tren cakupan", "Posyandu prioritas (ML)", "Stunting kelurahan", "Kualitas data"]
+    for i, t in enumerate(tab):
+        page.set_viewport_size({"width": 1600, "height": 1100})
+        page.wait_for_timeout(1500)
+        page.get_by_role("tab", name=t).click()
+        page.wait_for_timeout(5000)
+        tinggi = page.evaluate("""() => {
+            const b = document.querySelector('[data-testid="stMainBlockContainer"]');
+            return Math.ceil(b.getBoundingClientRect().top + b.scrollHeight + 40); }""")
+        page.set_viewport_size({"width": 1600, "height": max(1100, min(int(tinggi), 9000))})
+        page.wait_for_timeout(5000)
+        nama = f"{82 + i}_dashboard_penuh_tab{i + 1}.png"
+        page.screenshot(path=f"/bukti/{nama}")
+        print("disimpan", nama, "tinggi", tinggi)
+
+
 if __name__ == "__main__":
     perintah = sys.argv[1] if len(sys.argv) > 1 else "dashboard"
     with sync_playwright() as p:
-        {"airflow": airflow, "lake": lake, "dashboard": dashboard, "url": url}[perintah](p, sys.argv[2:])
+        {"airflow": airflow, "lake": lake, "dashboard": dashboard, "dashboard_2026": dashboard_2026, "dashboard_k": dashboard_k,
+         "dashboard_tren": dashboard_tren, "dashboard_penuh": dashboard_penuh,
+         "url": url}[perintah](p, sys.argv[2:])

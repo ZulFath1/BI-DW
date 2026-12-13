@@ -1,0 +1,93 @@
+# Bukti 56: menjalankan repository dari nol dengan DATA SAMPEL SINTETIS (04 Dec 2026 16:46 +0800)
+# Folder uji = salinan berkas yang TIDAK diabaikan .gitignore (meniru hasil clone), tanpa data asli, tanpa .env.
+# Langkah: docker/buat_env.py --sampel -> docker compose up -d --build -> unpause DAG. Project terpisah (-p posyandu_klon).
+# Image sudah ada di cache Docker, sehingga waktu siap 96 detik tidak termasuk unduhan pertama.
+
+airflow-apiserver running healthy exit=0
+airflow-dag-processor running healthy exit=0
+airflow-init exited  exit=0
+airflow-scheduler running healthy exit=0
+dashboard running healthy exit=0
+datalake running healthy exit=0
+datalake-init exited  exit=0
+postgres running healthy exit=0
+
+DAG run scheduled__2026-11-09T18:00:00+00:00: state=success, conf={}, mulai=2026-12-04 08:45:30, selesai=2026-12-04 08:46:28
+task_id                                state            try  mulai                selesai            
+init_schema                            success            1  2026-12-04 08:45:30  2026-12-04 08:45:43
+ingest_web                             success            1  2026-12-04 08:45:44  2026-12-04 08:45:46
+ingest_excel                           success            1  2026-12-04 08:45:44  2026-12-04 08:45:46
+ingest_pdf                             success            1  2026-12-04 08:45:44  2026-12-04 08:45:46
+load_staging.staging_laporan           success            1  2026-12-04 08:45:47  2026-12-04 08:45:52
+load_staging.staging_kader             success            1  2026-12-04 08:45:47  2026-12-04 08:45:49
+load_staging.staging_pdf               success            1  2026-12-04 08:45:47  2026-12-04 08:45:53
+load_staging.staging_antrop            success            1  2026-12-04 08:45:47  2026-12-04 08:45:48
+load_staging.staging_web               success            1  2026-12-04 08:45:48  2026-12-04 08:45:49
+transform                              success            1  2026-12-04 08:45:54  2026-12-04 08:46:01
+quality_gate                           success            1  2026-12-04 08:46:02  2026-12-04 08:46:03
+quarantine                             skipped            0  2026-12-04 08:46:03  2026-12-04 08:46:03
+load_dw                                success            1  2026-12-04 08:46:03  2026-12-04 08:46:05
+build_mart                             success            1  2026-12-04 08:46:05  2026-12-04 08:46:06
+train_ml                               success            1  2026-12-04 08:46:07  2026-12-04 08:46:26
+refresh_dashboard                      success            1  2026-12-04 08:46:27  2026-12-04 08:46:28
+ kode_cek | is_kritis | lulus |                                                          nilai                                                           
+----------+-----------+-------+--------------------------------------------------------------------------------------------------------------------------
+ Q01      | f         | t     | 2023: 8280; 2024: 8280; 2025: 9360; 2026: 9360; total 35280
+ Q02      | t         | t     | kunci ganda per tahun 0; versi aktif ganda 0; tanpa versi aktif 0; rentang versi tumpang tindih 0
+ Q03      | f         | t     | persen non-numerik tersisa 0; persen terbaca tetapi hilang di curated 0
+ Q04      | t         | t     | 2023: sasaran 188617/188617, cakupan 108715/108715 (turunan 7 sel); 2024: sasaran 188524/188524, cakupan 114153/114153 (
+ Q05      | t         | t     | FK tanpa pasangan / versi SCD tidak berlaku 0; baris hilang saat lookup {'fact_kunjungan_bulanan': 0, 'fact_alat_snapsho
+ Q06      | t         | t     | kolom terlarang: tidak ada
+ Q07      | f         | t     | E1 tidak terpetakan 0 dari 52; E2 baris tidak terpetakan 0; kelurahan posyandu tidak terpetakan 0
+ Q08      | f         | t     | BANJARMASIN BARAT: Σkel 5891 vs buku 5891; BANJARMASIN SELATAN: Σkel 5784 vs buku 5784; BANJARMASIN TENGAH: Σkel 7203 vs
+ Q09      | f         | t     | jenis kelamin kosong/N/A di fakta 0; fakta 825 + dihapus T13 2 + ditahan (posyandu tak terpetakan) 0 = 827 vs staging 82
+(9 rows)
+
+            sumber             |   cara_ambil    |                                                     object_key                                                     
+-------------------------------+-----------------+--------------------------------------------------------------------------------------------------------------------
+ e1_disdukcapil_agregat_2025s2 | lokal           | e1_disdukcapil_agregat_2025s2/2026-12-04/Buku_Data_Agregat_Kependudukan_Kota_Banjarmasin_Semester_2_Tahun_2025.pdf
+ e2_stunting_2024              | fallback_manual | e2_stunting_2024/2026-12-04/stunting_2024.html
+ e2_stunting_2025              | fallback_manual | e2_stunting_2025/2026-12-04/stunting_2025.html
+ internal_laporan_posyandu     | lokal           | internal_laporan_posyandu/2026-12-04/Laporan_Kunjungan_Posyandu.xlsx
+(4 rows)
+
+ tahun | baris | posyandu | anomali | t07 
+-------+-------+----------+---------+-----
+  2023 |  8280 |      138 |      16 |   7
+  2024 |  8280 |      138 |      23 |  10
+  2025 |  9360 |      156 |     295 |  12
+  2026 |  9360 |      156 |      18 |  10
+(4 rows)
+
+ alat | kader | penduduk | stunting | versi_posyandu 
+------+-------+----------+----------+----------------
+ 1560 |   825 |     1664 |      104 |            159
+(1 row)
+
+       model_id        |  sil  |  dbi  
+-----------------------+-------+-------
+ kmeans_v1_internal_k6 | 0.475 | 0.787
+(1 row)
+
+             label_cluster             | count 
+---------------------------------------+-------
+ K1 Cakupan rendah                     |    36
+ K2 Kader banyak, cakupan rendah       |    18
+ K3 Kekurangan alat antropometri       |    35
+ K4 Pencatatan perlu diverifikasi      |    12
+ K5 Cakupan baik, kader belum terlatih |    24
+ K6 Kinerja baik (percontohan)         |    31
+(6 rows)
+
+ kode_aturan |  tingkat   | count 
+-------------+------------+-------
+ ING01       | PERINGATAN |     2
+ T13         | PERINGATAN |     2
+ T14         | PERINGATAN |     1
+ WEB01       | PERINGATAN |     2
+(4 rows)
+
+dashboard 2023 exception [] [('Cakupan Bayi Balita Jan–Des 2023', '57,9%'), ('Posyandu terlapor (Des 2023)', '138 / 138')] | penanda: ['DATA SINTETIS (CONTOH): ']
+dashboard 2024 exception [] [('Cakupan Bayi Balita Jan–Des 2024', '61,1%'), ('Posyandu terlapor (Des 2024)', '138 / 138')] | penanda: ['DATA SINTETIS (CONTOH): ']
+dashboard 2025 exception [] [('Cakupan Bayi Balita Jan–Des 2025', '59,9%'), ('Posyandu terlapor (Des 2025)', '156 / 156')] | penanda: ['DATA SINTETIS (CONTOH): ']
+dashboard 2026 exception [] [('Cakupan Bayi Balita Jan–Sep 2026 *', '59,3%'), ('Posyandu terlapor (Agu 2026)', '156 / 156')] | penanda: ['DATA SINTETIS (CONTOH): ']

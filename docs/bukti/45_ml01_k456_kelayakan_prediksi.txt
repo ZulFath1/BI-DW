@@ -1,0 +1,73 @@
+# Bukti 45: ML01 run final, metrik K-Means v2 K=2..8 (4 desimal), dan cek kelayakan model prediksi
+# Dibuat 22 Nov 2026 dengan query SELECT saja (tanpa melatih ulang). Hanya container postgres yang dinyalakan.
+
+== ML01 run final dan run terakhir (isi mart saat ini)
+         batch_id         |                                                                                                                                                                keterangan                                                                                                                                                                
+--------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ final2_tahap10__20261116 | 487 posyandu; model terpilih kmeans_v2_internal_k6 silhouette 0.2113 DBI 1.2741 ARI-seed 0.906; ARI vs baseline aturan 0.102; preprocessing {"kosong_diisi_median": {"persen_ibu_hamil_2025": 3, "jumlah_kader": 5, "persen_kader_terlatih": 5}, "jumlah_kader_dipotong_p99": {"batas": 10.0, "n": 3}, "log1p": ["persen_anomali_2025"]}
+ ukur_x1__20261116        | 487 posyandu; model terpilih kmeans_v2_internal_k6 silhouette 0.2113 DBI 1.2741 ARI-seed 0.906; ARI vs baseline aturan 0.102; preprocessing {"kosong_diisi_median": {"persen_ibu_hamil_2025": 3, "jumlah_kader": 5, "persen_kader_terlatih": 5}, "jumlah_kader_dipotong_p99": {"batas": 10.0, "n": 3}, "log1p": ["persen_anomali_2025"]}
+(2 rows)
+
+== mart.ml_evaluasi: K-Means v2_internal
+     batch_id      |       model_id        | k |  sil   |  dbi   |  ch   |  ari  |                              ukuran_cluster                              | is_terpilih 
+-------------------+-----------------------+---+--------+--------+-------+-------+--------------------------------------------------------------------------+-------------
+ ukur_x1__20261116 | kmeans_v2_internal_k2 | 2 | 0.1783 | 2.0181 | 105.2 | 0.999 | {"0": 254, "1": 233}                                                     | f
+ ukur_x1__20261116 | kmeans_v2_internal_k3 | 3 | 0.1867 | 1.7368 |  98.5 | 0.984 | {"0": 190, "1": 214, "2": 83}                                            | f
+ ukur_x1__20261116 | kmeans_v2_internal_k4 | 4 | 0.2114 | 1.5140 | 101.8 | 0.918 | {"0": 81, "1": 38, "2": 185, "3": 183}                                   | f
+ ukur_x1__20261116 | kmeans_v2_internal_k5 | 5 | 0.2106 | 1.3491 | 103.8 | 0.963 | {"0": 144, "1": 126, "2": 103, "3": 38, "4": 76}                         | f
+ ukur_x1__20261116 | kmeans_v2_internal_k6 | 6 | 0.2113 | 1.2741 | 101.7 | 0.906 | {"0": 117, "1": 121, "2": 31, "3": 71, "4": 88, "5": 59}                 | t
+ ukur_x1__20261116 | kmeans_v2_internal_k7 | 7 | 0.2181 | 1.3210 | 100.0 | 0.954 | {"0": 45, "1": 90, "2": 67, "3": 113, "4": 28, "5": 81, "6": 63}         | f
+ ukur_x1__20261116 | kmeans_v2_internal_k8 | 8 | 0.2241 | 1.3184 |  96.8 | 0.940 | {"0": 59, "1": 35, "2": 86, "3": 34, "4": 44, "5": 52, "6": 80, "7": 97} | f
+(7 rows)
+
+SELECT 1767
+== Opsi A: posyandu per tahun, positif = cakupan bayi balita < 50% (filter K38)
+ tahun | punya_pct | pos | pct_pos 
+-------+-----------+-----+---------
+  2023 |       395 |  39 |     9.9
+  2024 |       395 |  13 |     3.3
+  2025 |       487 | 126 |    25.9
+  2026 |       482 | 202 |    41.9
+(4 rows)
+
+== Opsi A: pasangan t -> t+1, baseline persistensi (tp/fp/fn)
+  pasangan  |  n  | pos | tp  | fp | fn 
+------------+-----+-----+-----+----+----
+ 2023->2024 | 395 |  13 |   8 | 31 |  5
+ 2024->2025 | 395 |  79 |   8 |  5 | 71
+ 2025->2026 | 480 | 200 | 104 | 21 | 96
+(3 rows)
+
+== Opsi A: 2025 -> 2026, kedua sisi Jan-Agu
+  n  | pos | tp | fp | fn  
+-----+-----+----+----+-----
+ 480 | 196 | 94 | 22 | 102
+(1 row)
+
+== Kelengkapan 2026 per bulan
+ bulan | terlapor | total 
+-------+----------+-------
+     1 |      467 |   490
+     2 |      465 |   490
+     3 |      470 |   490
+     4 |      469 |   490
+     5 |      468 |   490
+     6 |      472 |   490
+     7 |      465 |   490
+     8 |      431 |   490
+     9 |      191 |   490
+    10 |        0 |   490
+    11 |        0 |   490
+    12 |        0 |   490
+(12 rows)
+
+SELECT 21204
+== Opsi B: pasangan bulan m dan m+1 sama-sama Terlapor; positif = m+1 punya baris anomali
+ tahun_target |  n   | pos | pct_pos | tp  | fp  | fn  | pos_a3 
+--------------+------+-----+---------+-----+-----+-----+--------
+         2023 | 4269 | 216 |     5.1 | 162 |  64 |  54 |      5
+         2024 | 4719 | 229 |     4.9 | 174 |  48 |  55 |      7
+         2025 | 5720 | 496 |     8.7 | 346 |  83 | 150 |    254
+         2026 | 3860 | 403 |    10.4 | 231 | 217 | 172 |     22
+(4 rows)
+

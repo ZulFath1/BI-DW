@@ -1,0 +1,24 @@
+# Bukti 52: uji dashboard setelah tab ML difokuskan ke K-Means (K68), 4 Des 2026
+# Streamlit AppTest di container dashboard (hanya postgres + dashboard yang hidup).
+2023 | exception: [] | cakupan bayi balita 68,5% | posyandu terlapor 376 / 395
+2024 | exception: [] | cakupan bayi balita 74,4% | posyandu terlapor 395 / 395
+2025 | exception: [] | cakupan bayi balita 58,7% | posyandu terlapor 475 / 487
+2026 | exception: [] | cakupan bayi balita 52,2% | posyandu terlapor 431 / 490
+- **Silhouette 0,211**: K = 3–6 bernilai 0,187–0,211; baseline aturan manual 0,068.
+- **Davies-Bouldin 1,274**: terkecil di antara K = 3–6 (makin kecil makin baik).
+- **Stabilitas antar seed (ARI) 0,91**: memenuhi syarat minimal 0,80; K = 3–6 bernilai 0,91–0,98.
+- **Tindakan tiap cluster jelas**: pada K = 5 kelompok kekurangan alat hilang dan muncul 103 posyandu tanpa ciri khusus; pada K = 4 kader terlatih 90% bercampur dengan 9%.
+kata 'agglomerative' di teks: False | tabel yang memuatnya: 0 dari 7
+# mart.ml_evaluasi (hasil pengujian pendukung tetap utuh):
+agglomerative|21
+aturan|3
+kmeans|21
+# Jumlah baris per tahun (dw.fact_kunjungan_bulanan):
+ tahun | baris_fakta | posyandu | bulan_berdata 
+-------+-------------+----------+---------------
+  2023 |       23700 |      395 |            12
+  2024 |       23700 |      395 |            12
+  2025 |       29220 |      487 |            12
+  2026 |       29400 |      490 |             9
+(4 rows)
+

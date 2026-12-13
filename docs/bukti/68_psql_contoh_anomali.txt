@@ -1,0 +1,36 @@
+# Bukti 68_contoh_anomali - dibuat 2026-12-13 15:54 +0800 dari stack utama (baca saja), batch scheduled__2026-12-09T18:00:00+00:00
+# Perintah: docker compose exec -T postgres psql -U etl_user -d posyandu_dw -e -f - < sql/validasi/lampiran/68_contoh_anomali.sql
+SELECT posyandu_key, kecamatan, bulan, kelompok, sasaran, cakupan, flag_anomali, jenis FROM (
+  SELECT f.posyandu_key, k.nama_kecamatan AS kecamatan, w.bulan, ks.nama_kelompok AS kelompok,
+         f.sasaran, f.cakupan, f.flag_anomali,
+         concat_ws(' ', CASE WHEN f.flag_anomali & 1 > 0 THEN 'A1' END, CASE WHEN f.flag_anomali & 2 > 0 THEN 'A2' END,
+                   CASE WHEN f.flag_anomali & 4 > 0 THEN 'A3' END, CASE WHEN f.flag_anomali & 8 > 0 THEN 'C>S' END,
+                   CASE WHEN f.flag_anomali & 16 > 0 THEN 'NEG' END, CASE WHEN f.flag_anomali & 32 > 0 THEN 'S0C' END,
+                   CASE WHEN f.flag_anomali & 64 > 0 THEN 'PERSEN' END) AS jenis,
+         row_number() OVER (PARTITION BY f.flag_anomali ORDER BY f.sasaran DESC NULLS LAST, f.posyandu_key, w.bulan) AS urut
+  FROM dw.fact_kunjungan_bulanan f
+  JOIN dw.dim_posyandu p USING (posyandu_key) JOIN dw.dim_kelurahan k ON k.kelurahan_key = p.kelurahan_key
+  JOIN dw.dim_waktu w USING (waktu_key) JOIN dw.dim_kelompok_sasaran ks USING (kelompok_key)
+  WHERE f.flag_anomali > 0 AND w.tahun = 2025) x
+WHERE urut <= 2
+ORDER BY flag_anomali, urut;
+ posyandu_key |      kecamatan      | bulan |        kelompok         | sasaran | cakupan | flag_anomali |   jenis    
+--------------+---------------------+-------+-------------------------+---------+---------+--------------+------------
+          233 | BANJARMASIN SELATAN |     1 | Usia Produktif          |    1729 |      46 |            2 | A2
+          233 | BANJARMASIN SELATAN |     2 | Usia Produktif          |    1729 |      49 |            2 | A2
+          173 | BANJARMASIN SELATAN |    12 | Usia Produktif          |    1233 |      34 |            4 | A3
+          156 | BANJARMASIN SELATAN |    10 | Usia Produktif          |    1204 |      45 |            4 | A3
+           73 | BANJARMASIN SELATAN |    10 | Usia Produktif          |    2349 |      28 |            6 | A2 A3
+           73 | BANJARMASIN SELATAN |    11 | Usia Produktif          |    2349 |      32 |            6 | A2 A3
+           46 | BANJARMASIN UTARA   |     6 | Bayi Balita             |      65 |     453 |            8 | C>S
+          314 | BANJARMASIN BARAT   |     5 | Bayi Balita             |      60 |      66 |            8 | C>S
+          224 | BANJARMASIN TIMUR   |    10 | Lansia                  |      15 |       9 |           16 | NEG
+          226 | BANJARMASIN TIMUR   |    10 | Lansia                  |       5 |      12 |           24 | C>S NEG
+          123 | BANJARMASIN TIMUR   |    10 | Lansia                  |       3 |       5 |           24 | C>S NEG
+           89 | BANJARMASIN BARAT   |     8 | Usia Produktif          |       0 |      23 |           40 | C>S S0C
+          123 | BANJARMASIN TIMUR   |     7 | Usia Sekolah dan Remaja |       0 |       1 |           40 | C>S S0C
+          499 | BANJARMASIN BARAT   |    10 | Usia Sekolah dan Remaja |     293 |      29 |           64 | PERSEN
+          276 | BANJARMASIN UTARA   |    12 | Lansia                  |      40 |       7 |           64 | PERSEN
+          225 | BANJARMASIN TIMUR   |     9 | Usia Produktif          |      21 |      23 |           72 | C>S PERSEN
+(16 rows)
+

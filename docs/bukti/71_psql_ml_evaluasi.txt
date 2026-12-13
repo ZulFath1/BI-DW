@@ -1,0 +1,19 @@
+# Bukti 71_ml_evaluasi - dibuat 2026-12-13 16:03 +0800 dari stack utama (baca saja), batch scheduled__2026-12-09T18:00:00+00:00
+# Perintah: docker compose exec -T postgres psql -U etl_user -d posyandu_dw -e -f - < sql/validasi/lampiran/71_ml_evaluasi.sql
+SELECT k, round(silhouette::numeric, 3) AS silhouette, round(davies_bouldin::numeric, 3) AS davies_bouldin,
+       round(calinski_harabasz::numeric, 0) AS calinski_h, round(inertia::numeric, 0) AS inertia,
+       round(stabilitas_ari::numeric, 2) AS ari_seed, is_terpilih AS terpilih
+FROM mart.ml_evaluasi
+WHERE algoritma = 'kmeans' AND set_fitur = (SELECT set_fitur FROM mart.ml_evaluasi WHERE is_terpilih LIMIT 1)
+ORDER BY k;
+ k | silhouette | davies_bouldin | calinski_h | inertia | ari_seed | terpilih 
+---+------------+----------------+------------+---------+----------+----------
+ 2 |      0.178 |          2.018 |        105 |    2401 |     1.00 | f
+ 3 |      0.187 |          1.737 |         99 |    2077 |     0.98 | f
+ 4 |      0.211 |          1.514 |        102 |    1790 |     0.92 | f
+ 5 |      0.211 |          1.349 |        104 |    1570 |     0.96 | f
+ 6 |      0.211 |          1.274 |        102 |    1420 |     0.91 | t
+ 7 |      0.218 |          1.321 |        100 |    1299 |     0.95 | f
+ 8 |      0.224 |          1.318 |         97 |    1210 |     0.94 | f
+(7 rows)
+

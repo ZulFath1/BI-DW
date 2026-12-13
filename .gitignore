@@ -27,10 +27,15 @@ DATA*AGREGAT*KEPENDUDUKAN*
 # Dokumen (PDF sumber, dokumen UTS, template) tidak di-commit
 *.pdf
 *.docx
+
+# Pengecualian: DATASET SAMPEL SINTETIS (dibuat tests/buat_data_sampel.py, tanpa data asli).
+# Hanya empat berkas ini yang boleh masuk; jangan menaruh data asli di data_sampel/.
+!data_sampel/source/Laporan Kunjungan Posyandu.xlsx
+!data_sampel/source/Buku Data Agregat Kependudukan Kota Banjarmasin Semester 2 Tahun 2025.pdf
 # Pengecualian: laporan final boleh disertakan jika diputuskan pemilik
 !docs/laporan/*.pdf
 
-# --- Dokumen referensi (dokumen UTS, template) ---
+# --- Dokumen referensi (dokumen  UTS, template) ---
 referensi/
 data/referensi/
 

@@ -3,7 +3,9 @@
 Dataset bersifat privat dan **tidak disertakan di repository**. Seluruh isi folder
 `data/` diabaikan oleh git kecuali berkas README ini.
 
-Untuk menjalankan pipeline, letakkan berkas berikut secara manual:
+Tanpa data asli, pakai dataset sampel sintetis di [../data_sampel/](../data_sampel/README.md).
+
+Untuk menjalankan pipeline dengan data asli, letakkan berkas berikut secara manual:
 
 | Letak | Berkas | Keterangan |
 |---|---|---|

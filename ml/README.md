@@ -17,6 +17,9 @@
 | Interpretasi (K48, K49) | nama cluster dari aturan z-score, tingkat prioritas, rekomendasi; skor & peringkat prioritas per posyandu |
 | Output | `mart.hasil_cluster`, `mart.cluster_profil`, `mart.ml_evaluasi`; dibaca dashboard |
 
+> **K68 (konsultasi dosen, 4 Des 2026):** model yang disajikan di slide, dashboard, dan laporan hanya K-Means K = 6.
+> Perbandingan di bawah dan kode pengujinya dipertahankan sebagai pengujian pendukung pemilihan K.
+
 ## Model terpilih vs model terbaik tanpa syarat ukuran (run 16 Nov 2026)
 
 | | Baseline aturan | **K-Means v2, K=6 (terpilih)** | Agglomerative v1, K=3 (terbaik tanpa syarat ukuran) | Agglomerative v1, K=2 (terbaik mutlak) | K-Means v2 + stunting, K=5 |
@@ -58,7 +61,8 @@ memberi solusi ber-ARI 0,93 dengan 6 nama cluster yang sama.
 | K5 | pelatihan 25 keterampilan bertahap untuk kader |
 | K6 | percontohan & mentor bagi posyandu lain; pemantauan rutin |
 
-**Apakah K lebih kecil lebih tepat?** Tidak (K50). K = 4, 5, 6 sama-sama Silhouette 0,211; aturan K39 memilih DBI
+**Apakah K lebih kecil lebih tepat?** Tidak (K50). K = 4, 5, 6 sama-sama Silhouette 0,211 (4 desimal: 0,2114 /
+0,2106 / 0,2113; K = 5 sedikit lebih stabil, ARI 0,963 vs 0,906); aturan K39 memilih DBI
 terkecil (K = 6: 1,274; K = 5: 1,349; K = 4: 1,514). Secara isi: di K = 5 cluster alat tersebar dan muncul
 cluster "Mendekati rata-rata kota" (103 posyandu) yang tidak bisa ditindaklanjuti; K = 4 juga kehilangan cluster
 alat dan menggabungkan posyandu berkader terlatih 90% dengan yang 9%. Cluster paling lemah di K = 6 adalah K2 (31

@@ -7,13 +7,15 @@ Proyek UAS Kecerdasan Bisnis (bidang Big Data). Membangun pipeline data dari lap
 kunjungan posyandu dan data terbuka kependudukan/stunting menjadi data lake, data
 warehouse (galaxy schema), data mart, model clustering, dan dashboard.
 
-> **Status (16 Nov 2026):** tahap 1–10 selesai — infrastruktur; ingestion ke data lake; staging;
-> schema DWH; transform T01–T19 ke `curated`; quality gate Q01–Q09; DWH terisi (106.020 baris
-> fakta kunjungan); data mart (11 tabel); clustering posyandu (45 model dibandingkan, daftar prioritas per
-> posyandu); dashboard Streamlit dengan filter tahun/kecamatan/puskesmas/cluster; DAG `posyandu_pipeline`
-> (16 task, tanggal 10 setiap bulan) dan `posyandu_backup` (harian); uji kegagalan, uji end-to-end dari
-> kondisi bersih, dan uji pemulihan bencana. Belum: laporan PDF & PPT.
-> Rincian per tahap: [docs/laporan_tahap/](docs/laporan_tahap/).
+> **Status (4 Des 2026):** pipeline, data warehouse, data mart, machine learning, dashboard, backup, laporan, dan PPT
+> selesai. DWH berisi 106.020 baris fakta kunjungan (2023–2026); data mart 11 tabel; clustering K-Means K = 6 atas 487
+> posyandu; DAG `posyandu_pipeline` (16 task, tanggal 10 setiap bulan) dan `posyandu_backup` (harian).
+> Run acuan `ukur_x1__20261116`: 78 detik (bukti 31). Ukuran per 13 Des 2026 (bukti 65): raw zone 18 objek 35,85 MiB,
+> database DWH 179,7 MiB (stg + curated 87,4 MiB; dw + mart 82,3 MiB).
+> Checklist instruksi UAS: [docs/status_uas.md](docs/status_uas.md). Rincian per tahap: [docs/laporan_tahap/](docs/laporan_tahap/).
+>
+> Dataset asli privat dan tidak ada di repository. Pipeline bisa langsung dijalankan dengan **dataset sampel sintetis**
+> di [data_sampel/](data_sampel/README.md).
 
 ## Arsitektur
 
@@ -59,7 +61,7 @@ Semua port hanya di-bind ke `127.0.0.1` (tidak terbuka ke jaringan).
 ├── docker-compose.yml      # semua layanan
 ├── .env.example            # contoh konfigurasi (salin ke .env)
 ├── requirements.txt        # pustaka pipeline (dipasang di image Airflow)
-├── docker/airflow/         # Dockerfile Airflow
+├── docker/                 # Dockerfile Airflow & Playwright, compose stack uji, pembuat .env
 ├── common/                 # modul bersama: koneksi DB & data lake, batch_log/dq_log, pseudonim
 ├── ingestion/              # extract & unggah ke data lake
 ├── etl/                    # staging, transform, load
@@ -70,38 +72,83 @@ Semua port hanya di-bind ke `127.0.0.1` (tidak terbuka ke jaringan).
 ├── dashboard/              # aplikasi Streamlit
 ├── backup/                 # backup & restore
 ├── tests/                  # uji error handling, uji E2E bersih, uji pemulihan, ukur performa
-├── data/                   # TIDAK di-commit (lihat data/README.md)
+├── data/                   # data asli, TIDAK di-commit (lihat data/README.md)
+├── data_sampel/            # dataset sampel SINTETIS (format sama, isi karangan)
 └── docs/                   # keputusan, laporan per tahap, bukti eksekusi
 ```
 
-## Menjalankan
+## Menjalankan dari nol
 
-Prasyarat: Docker Desktop (WSL 2) dengan RAM minimal ±6 GB untuk Docker.
+Prasyarat: Docker Desktop (atau Docker Engine + Compose v2) dengan memori minimal ±6 GB untuk Docker, koneksi internet
+untuk build pertama, dan port 5432, 8081, 8501, 9000, 9001 yang tidak dipakai. Python tidak perlu dipasang di laptop.
 
-1. Letakkan berkas sumber sesuai [data/README.md](data/README.md).
-2. Buat konfigurasi: `cp .env.example .env`, lalu isi semua nilai kosong
-   (petunjuk pembuat nilai acak ada di dalam berkas).
-3. Nyalakan semua layanan:
-   ```bash
-   docker compose up -d --build
-   docker compose ps
-   ```
-   Tunggu sampai semua layanan berstatus `healthy`. `airflow-init` dan
-   `datalake-init` adalah layanan sekali jalan dan berakhir dengan `Exited (0)`.
-4. Buka:
-   - Airflow: <http://127.0.0.1:8081> (login: `AIRFLOW_ADMIN_USER` / `AIRFLOW_ADMIN_PASSWORD`)
-   - Konsol data lake: <http://127.0.0.1:9001> (login: `LAKE_ROOT_USER` / `LAKE_ROOT_PASSWORD`)
-   - Dashboard: <http://127.0.0.1:8501>
+### 1. Ambil kode
+
+```bash
+git clone https://github.com/ZulFath1/BI-DW.git
+cd BI-DW
+```
+
+### 2. Pilih data dan buat `.env`
+
+**A. Data sampel sintetis** (tanpa data asli; cocok untuk penilai):
+
+```bash
+docker run --rm -v "${PWD}:/w" -w /w python:3.12-slim python docker/buat_env.py --sampel
+```
+
+**B. Data asli** (hanya pemilik data): letakkan berkas sesuai [data/README.md](data/README.md), lalu
+
+```bash
+docker run --rm -v "${PWD}:/w" -w /w python:3.12-slim python docker/buat_env.py
+```
+
+Perintah itu menyalin `.env.example` menjadi `.env` dan mengisi semua kata sandi dan kunci dengan nilai acak. `.env` yang
+sudah ada tidak ditimpa. Di Git Bash Windows, awali perintah dengan `MSYS_NO_PATHCONV=1`. Cara manual: salin
+`.env.example` ke `.env`, lalu isi nilai yang kosong menurut petunjuk di dalamnya.
+
+### 3. Nyalakan layanan
+
+```bash
+docker compose up -d --build
+docker compose ps -a
+```
+
+Tunggu sampai enam layanan berstatus `healthy`. `airflow-init` dan `datalake-init` adalah layanan sekali jalan dan berakhir
+dengan `Exited (0)`.
+
+### 4. Jalankan pipeline
+
+```bash
+docker compose exec airflow-scheduler airflow dags unpause posyandu_pipeline
+```
+
+Setelah diaktifkan, scheduler langsung membuat satu run untuk jadwal terakhir; tidak perlu trigger manual. Run selesai
+dalam ±1–2 menit: 15 task sukses dan `quarantine` dilewati.
+
+### 5. Buka hasilnya
+
+| Halaman | Alamat | Login (lihat `.env`) |
+|---|---|---|
+| Dashboard | <http://127.0.0.1:8501> | tanpa login |
+| Airflow | <http://127.0.0.1:8081> | `AIRFLOW_ADMIN_USER` / `AIRFLOW_ADMIN_PASSWORD` |
+| Konsol data lake | <http://127.0.0.1:9001> | `LAKE_ROOT_USER` / `LAKE_ROOT_PASSWORD` |
+
+Dengan data sampel, dashboard menampilkan peringatan "DATA SINTETIS (CONTOH)". Angkanya berbeda dari laporan dan PPT.
+Langkah 2–5 dengan data sampel sudah diuji dari lingkungan kosong (`docs/bukti/56_uji_dari_nol_data_sampel.txt`).
 
 Mematikan layanan (data tetap tersimpan di volume): `docker compose down`.
+
+**Jangan mencampur data sampel dan data asli dalam satu stack.** Untuk berpindah, pakai nama project lain
+(`docker compose -p posyandu_sampel ...`, setelah stack pertama dihentikan) atau hapus volumenya dengan
+`docker compose down -v`. Perintah terakhir **menghapus permanen** database dan data lake stack itu.
 
 ### Menjalankan pipeline
 
 Cara utama: DAG Airflow **`posyandu_pipeline`** (UI <http://127.0.0.1:8081>). DAG berjalan otomatis
-tanggal 10 setiap bulan pukul 02.00 WITA; untuk menjalankan sekarang:
+tanggal 10 setiap bulan pukul 02.00 WITA; untuk menjalankan ulang kapan saja:
 
 ```bash
-docker compose exec airflow-scheduler airflow dags unpause posyandu_pipeline   # sekali saja
 docker compose exec airflow-scheduler airflow dags trigger posyandu_pipeline
 ```
 
@@ -143,13 +190,14 @@ bila database DWH sedang tidak tersedia, catatan ditunda di outbox dan dikirim r
 - **Data mart** (schema `mart`, dibangun `etl/build_mart.py`): KPI cakupan per kecamatan × bulan × kelompok,
   kelengkapan laporan, profil per posyandu (fitur ML), KPI kelurahan (stunting), ringkasan kualitas, hasil
   quality gate terakhir. KPI cakupan = Σ cakupan ÷ Σ sasaran, baris Terlapor, bukan A1, sasaran > 0 (K38).
-- **ML** (`ml/clustering.py`, lihat [ml/README.md](ml/README.md)): baseline aturan → K-Means & Agglomerative
-  K=2–8 pada tiga set fitur → model terpilih (`kmeans_v2_internal_k6`). Hasil di `mart.hasil_cluster`,
-  `mart.cluster_profil`, `mart.ml_evaluasi`.
+- **ML** (`ml/clustering.py`, lihat [ml/README.md](ml/README.md)): K-Means K = 6 dengan 6 fitur internal (K68);
+  pengujian pendukung pemilihan K tersimpan di `mart.ml_evaluasi`. Hasil di `mart.hasil_cluster`,
+  `mart.cluster_profil`.
 - **Dashboard** (`dashboard/app.py`, <http://127.0.0.1:8501>): lima tab — ringkasan & insight, tren cakupan,
   posyandu prioritas (hasil ML), stunting kelurahan, kualitas data — dengan filter tahun, kecamatan,
   puskesmas, cluster, kelompok. Insight berpola Data → Temuan → Interpretasi → Impact → Rekomendasi,
-  dihitung ulang sesuai filter. Hanya membaca `mart`, dengan user read-only.
+  dihitung ulang sesuai filter (insight 1 dan 5 memakai periode tetap). Parameter `?samarkan=1` mengganti nama
+  posyandu dengan nomor, dipakai untuk screenshot publik. Hanya membaca `mart`, dengan user read-only.
 - **Laporan evaluasi ML:** `docker compose exec airflow-scheduler python -m ml.laporan`.
 
 ### Backup, pemulihan, uji end-to-end
@@ -185,9 +233,9 @@ transaksinya read-only.
 
 ## Privasi data
 
-Dataset (termasuk data pribadi kader) tidak pernah di-commit. Nama kader
+Dataset asli (termasuk data pribadi kader) tidak pernah di-commit; yang ada di repository hanya dataset sampel sintetis. Nama kader
 dipseudonimkan dengan kunci di `.env`, alamat kader tidak dimuat, dan screenshot
-bukti di `docs/bukti/` tidak memuat data pribadi.
+bukti di `docs/bukti/` tidak memuat data pribadi maupun nama posyandu.
 
 Berkas turunan dataset juga diperlakukan sebagai **data privat** dan tidak di-commit:
 `etl/pemetaan_posyandu_manual.csv` (pemetaan manual nama posyandu Antrop/Kader, berisi nama posyandu

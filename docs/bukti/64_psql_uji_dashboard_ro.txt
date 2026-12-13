@@ -1,0 +1,34 @@
+# Bukti 64: uji akses akun dashboard_ro lewat psql (baca boleh, tulis ditolak)
+# Diambil 13 Des 2026 14:58 WITA. Semua perintah tulis memakai WHERE false, jadi tidak ada data yang berubah walaupun perintah lolos.
+# Perintah: isi sql/validasi/07_uji_dashboard_ro.sql disalin ke /tmp/q2.sql di container postgres, lalu psql -U dashboard_ro -d posyandu_dw -e -f /tmp/q2.sql 2>&1 (stderr digabung agar urutan pesan galat sesuai urutan perintah)
+
+SELECT current_user AS pengguna, current_setting('default_transaction_read_only') AS baca_saja;
+   pengguna   | baca_saja 
+--------------+-----------
+ dashboard_ro | on
+(1 row)
+
+SELECT count(*) AS baris_fakta_kunjungan FROM dw.fact_kunjungan_bulanan;
+ baris_fakta_kunjungan 
+-----------------------
+                106020
+(1 row)
+
+SELECT count(*) AS posyandu_di_mart FROM mart.posyandu_profil;
+ posyandu_di_mart 
+------------------
+              490
+(1 row)
+
+INSERT INTO dw.dim_status_data SELECT * FROM dw.dim_status_data WHERE false;
+psql:/tmp/q2.sql:4: ERROR:  cannot execute INSERT in a read-only transaction
+UPDATE dw.fact_kunjungan_bulanan SET sasaran = 0 WHERE false;
+psql:/tmp/q2.sql:5: ERROR:  cannot execute UPDATE in a read-only transaction
+DELETE FROM mart.posyandu_profil WHERE false;
+psql:/tmp/q2.sql:6: ERROR:  cannot execute DELETE in a read-only transaction
+CREATE TABLE mart.uji_tulis (x int);
+psql:/tmp/q2.sql:7: ERROR:  cannot execute CREATE TABLE in a read-only transaction
+SET default_transaction_read_only = off;
+SET
+UPDATE dw.fact_kunjungan_bulanan SET sasaran = 0 WHERE false;
+psql:/tmp/q2.sql:9: ERROR:  permission denied for table fact_kunjungan_bulanan

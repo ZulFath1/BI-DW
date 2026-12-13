@@ -1,0 +1,13 @@
+# Bukti 66_quarantine - dibuat 2026-12-13 16:03 +0800 dari stack utama (baca saja), batch scheduled__2026-12-09T18:00:00+00:00
+# Perintah: docker compose exec -T postgres psql -U etl_user -d posyandu_dw -e -f - < sql/validasi/lampiran/66_quarantine.sql
+SELECT q_id, batch_id, tahap, sumber, left(alasan, 58) AS alasan
+FROM dq.quarantine ORDER BY q_id;
+ q_id |          batch_id          |  tahap  |          sumber           |                           alasan                           
+------+----------------------------+---------+---------------------------+------------------------------------------------------------
+    1 | uji__korup_20261115T202041 | staging | internal_laporan_posyandu | checksum objek raw/internal_laporan_posyandu/2026-11-15/La
+    2 | uji__korup_20261115T202442 | staging | internal_laporan_posyandu | checksum objek raw/internal_laporan_posyandu/2026-11-15/La
+    3 | uji__q02_20261115T233136   | quality | curated                   | quality gate gagal (kritis: ['Q02']); curated tidak dimuat
+    4 | uji__korup_20261115T233203 | staging | internal_laporan_posyandu | checksum objek raw/internal_laporan_posyandu/2026-11-15/La
+    5 | uji_b_data_buruk__20261116 | quality | curated                   | quality gate gagal (kritis: ['Q02']); curated tidak dimuat
+(5 rows)
+

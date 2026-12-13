@@ -1,0 +1,65 @@
+# >>> RUN GAGAL (ditandai 22 Nov 2026) <<< Uji x10 dengan generator data sintetis versi 1: train_ml gagal terkendali
+# karena posyandu sintetis tanpa data alat/kader (K60). Tidak dipakai di laporan; angka x10 resmi = 32_uji_skala_x10.txt.
+# Uji skalabilitas data sintetis x10 — 2026-11-16 16:16:36 +0800
+(VERSI 1: generator hanya memperbanyak sheet laporan; posyandu sintetis tanpa data alat/kader -> train_ml gagal terkendali karena tidak ada model yang lolos syarat K39. Versi 2: 32_uji_skala_x10.txt.)
+berkas sumber sintetis: 12.3 MB
+batas memori Docker (seluruh VM): 15.5 GiB, CPU: 16
+status akhir: scheduled__2026-11-09T18:00:00+00:00 failed (menunggu 32 menit; batas 120 menit)
+## Status & durasi task
+DAG run scheduled__2026-11-09T18:00:00+00:00: state=failed, conf={}, mulai=2026-11-16 08:17:50, selesai=2026-11-16 08:50:15
+task_id                                state            try  mulai                selesai            
+init_schema                            success            1  2026-11-16 08:17:50  2026-11-16 08:18:03
+ingest_web                             success            1  2026-11-16 08:18:04  2026-11-16 08:18:08
+ingest_excel                           success            1  2026-11-16 08:18:04  2026-11-16 08:18:05
+ingest_pdf                             success            1  2026-11-16 08:18:04  2026-11-16 08:18:05
+load_staging.staging_laporan           success            1  2026-11-16 08:18:08  2026-11-16 08:19:53
+load_staging.staging_kader             success            1  2026-11-16 08:18:08  2026-11-16 08:18:23
+load_staging.staging_pdf               success            1  2026-11-16 08:18:08  2026-11-16 08:18:32
+load_staging.staging_antrop            success            1  2026-11-16 08:18:08  2026-11-16 08:18:22
+load_staging.staging_web               success            1  2026-11-16 08:18:22  2026-11-16 08:18:23
+transform                              success            1  2026-11-16 08:19:54  2026-11-16 08:21:37
+quality_gate                           success            1  2026-11-16 08:21:38  2026-11-16 08:21:43
+quarantine                             skipped            0  2026-11-16 08:21:43  2026-11-16 08:21:43
+load_dw                                success            1  2026-11-16 08:21:43  2026-11-16 08:22:19
+build_mart                             success            1  2026-11-16 08:22:19  2026-11-16 08:22:43
+train_ml                               failed             4  2026-11-16 08:48:35  2026-11-16 08:50:14
+refresh_dashboard                      upstream_failed    0  2026-11-16 08:50:14  2026-11-16 08:50:14
+## Quality gate
+ kode_cek | lulus |                                                nilai                                                 
+----------+-------+------------------------------------------------------------------------------------------------------
+ Q01      | t     | 2023: 237000; 2024: 237000; 2025: 292200; 2026: 294000; total 1060200
+ Q02      | t     | kunci ganda per tahun 0; versi aktif ganda 0; tanpa versi aktif 0; rentang versi tumpang tindih 0
+ Q03      | t     | persen non-numerik tersisa 0; persen terbaca tetapi hilang di curated 0
+ Q04      | t     | 2023: sasaran 4465170/4465170, cakupan 2557230/2557230 (turunan 120 sel); 2024: sasaran 11913640/119
+ Q05      | t     | FK tanpa pasangan / versi SCD tidak berlaku 0; baris hilang saat lookup {'fact_kunjungan_bulanan': 0
+ Q06      | t     | kolom terlarang: tidak ada
+ Q07      | t     | E1 tidak terpetakan 0 dari 52; E2 baris tidak terpetakan 0; kelurahan posyandu tidak terpetakan 0
+ Q08      | t     | BANJARMASIN BARAT: Σkel 7708 vs buku 7708; BANJARMASIN SELATAN: Σkel 10670 vs buku 10670; BANJARMASI
+ Q09      | t     | jenis kelamin kosong/N/A di fakta 0; fakta 2542 + dihapus T13 2 + ditahan (posyandu tak terpetakan) 
+(9 rows)
+
+## Task gagal (bila ada): pesan error di dq.batch_log
+ task_name | percobaan_ke |                                                                       pesan                                                                        
+-----------+--------------+----------------------------------------------------------------------------------------------------------------------------------------------------
+ train_ml  |            1 | RuntimeError: tidak ada model yang memenuhi syarat pemilihan K39
+ train_ml  |            1 | [on_retry_callback] percobaan gagal, Airflow akan mencoba ulang (percobaan ke-1): RuntimeError: tidak ada model yang memenuhi syarat pemilihan K39
+ train_ml  |            2 | RuntimeError: tidak ada model yang memenuhi syarat pemilihan K39
+ train_ml  |            2 | [on_retry_callback] percobaan gagal, Airflow akan mencoba ulang (percobaan ke-2): RuntimeError: tidak ada model yang memenuhi syarat pemilihan K39
+ train_ml  |            3 | RuntimeError: tidak ada model yang memenuhi syarat pemilihan K39
+ train_ml  |            3 | [on_retry_callback] percobaan gagal, Airflow akan mencoba ulang (percobaan ke-3): RuntimeError: tidak ada model yang memenuhi syarat pemilihan K39
+ train_ml  |            4 | RuntimeError: tidak ada model yang memenuhi syarat pemilihan K39
+ train_ml  |            4 | [on_failure_callback] task GAGAL setelah semua percobaan (percobaan ke-4): RuntimeError: tidak ada model yang memenuhi syarat pemilihan K39
+(8 rows)
+
+## Durasi & ukuran per layer
+# Performa & ukuran data — pipeline posyandu
+
+## Puncak memori & CPU per container (sampel docker stats tiap ±3 detik, 2622 sampel)
+container                       memori maks     CPU maks
+airflow-apiserver-1                 671 MiB         139%
+dashboard-1                          80 MiB          52%
+airflow-scheduler-1                1681 MiB        1480%
+airflow-dag-processor-1             321 MiB         200%
+datalake-1                          111 MiB          21%
+postgres-1                          986 MiB         147%
+stack posyandu_skala dan volumenya dihapus

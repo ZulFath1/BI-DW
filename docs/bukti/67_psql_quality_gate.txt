@@ -1,0 +1,19 @@
+# Bukti 67_quality_gate - dibuat 2026-12-13 15:54 +0800 dari stack utama (baca saja), batch scheduled__2026-12-09T18:00:00+00:00
+# Perintah: docker compose exec -T postgres psql -U etl_user -d posyandu_dw -e -f - < sql/validasi/lampiran/67_quality_gate.sql
+SELECT kode_cek, fase, is_kritis AS kritis, lulus, left(nilai, 78) AS nilai
+FROM dq.quality_result
+WHERE batch_id = (SELECT max(batch_id) FROM dw.fact_kunjungan_bulanan)
+ORDER BY kode_cek;
+ kode_cek |     fase     | kritis | lulus |                                     nilai                                      
+----------+--------------+--------+-------+--------------------------------------------------------------------------------
+ Q01      | sebelum_load | f      | t     | 2023: 23700; 2024: 23700; 2025: 29220; 2026: 29400; total 106020
+ Q02      | sebelum_load | t      | t     | kunci ganda per tahun 0; versi aktif ganda 0; tanpa versi aktif 0; rentang ver
+ Q03      | sebelum_load | f      | t     | persen non-numerik tersisa 0; persen terbaca tetapi hilang di curated 0
+ Q04      | dalam_load   | t      | t     | 2023: sasaran 446517/446517, cakupan 255723/255723 (turunan 12 sel); 2024: sas
+ Q05      | dalam_load   | t      | t     | FK tanpa pasangan / versi SCD tidak berlaku 0; baris hilang saat lookup {'fact
+ Q06      | dalam_load   | t      | t     | kolom terlarang: tidak ada
+ Q07      | sebelum_load | f      | t     | E1 tidak terpetakan 0 dari 52; E2 baris tidak terpetakan 0; kelurahan posyandu
+ Q08      | sebelum_load | f      | t     | BANJARMASIN BARAT: Σkel 7708 vs buku 7708; BANJARMASIN SELATAN: Σkel 10670 vs 
+ Q09      | sebelum_load | f      | t     | jenis kelamin kosong/N/A di fakta 0; fakta 2542 + dihapus T13 2 + ditahan (pos
+(9 rows)
+

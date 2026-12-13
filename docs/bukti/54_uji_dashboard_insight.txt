@@ -1,0 +1,64 @@
+# Bukti 54: uji dashboard setelah insight 1 dan 5 diganti (K69), 4 Des 2026
+2023 | exception [] | 68,5% 376 / 395 | jumlah insight 5 | insight 1 & 5 sama: True
+2024 | exception [] | 74,4% 395 / 395 | jumlah insight 5 | insight 1 & 5 sama: True
+2025 | exception [] | 58,7% 475 / 487 | jumlah insight 5 | insight 1 & 5 sama: True
+2026 | exception [] | 52,2% 431 / 490 | jumlah insight 5 | insight 1 & 5 sama: True
+
+**1. Cakupan balita tertinggi pada 2024, lalu turun sampai 2026**
+- **Data:** laporan bulanan 2023–2026, bayi balita, Jan–Agu setiap tahun agar sebanding, filter KPI K38 (filter tahun tidak berlaku).
+- **Temuan:** cakupan **68,1% (2023) → 74,2% (2024) → 60,5% (2025) → 52,1% (2026)**; posyandu dengan cakupan < 50%: 8,4% (2023) → 2,5% (2024) → 23,8% (2025) → 41,1% (2026). Pada 388 posyandu yang sama di semua tahun: 68,0% (2023) → 74,1% (2024) → 63,0% (2025) → 53,8% (2026). 2026: terendah Banjarmasin Barat (48,5%), tertinggi Banjarmasin Selatan (55,7%).
+- **Interpretasi:** cakupan turun 2 tahun berturut-turut sejak 2024. Data laporan tidak dapat membedakan kunjungan yang berkurang dari perubahan cara pengisian laporan; **penyebabnya perlu diverifikasi Dinkes**.
+- **Impact:** bila kunjungan memang berkurang, makin banyak balita tidak terpantau setiap bulan; bila cara pengisian berubah, tren KPI menyesatkan evaluasi program.
+- **Rekomendasi:** Dinkes dan puskesmas mencocokkan register penimbangan dengan laporan 2024–2026 pada posyandu sampel, dan memastikan apakah format atau definisi pengisian berubah.
+
+**3. Alat antropometri standar belum lengkap**
+- **Data:** snapshot alat antropometri Juni 2026 (5 jenis alat standar).
+- **Temuan:** **335 dari 490 posyandu** punya alat rusak/tidak standar; hanya 164 lengkap 5 jenis; kekurangan minimal **669 unit** (1 unit per jenis yang belum ada).
+- **Interpretasi:** pengukuran berat/panjang/tinggi badan di banyak posyandu memakai alat tidak standar atau rusak.
+- **Impact:** status gizi dan stunting bisa salah klasifikasi, sehingga intervensi salah sasaran.
+- **Rekomendasi:** pengadaan alat diprioritaskan untuk **59 posyandu** cluster *K3 Kekurangan alat antropometri* lebih dulu, lalu posyandu lain yang belum lengkap.
+
+**5. Posyandu baru 2025 banyak masuk cluster cakupan rendah**
+- **Data:** posyandu yang pertama kali melapor pada 2025 dan hasil clustering (data 2025; filter tahun tidak berlaku).
+- **Temuan:** posyandu baru 18,9% dari posyandu ber-cluster (92 dari 487), tetapi **38,0%** dari cluster cakupan rendah (**46 dari 121**). Cakupan bayi balita 2025: posyandu baru 44,7%, posyandu lama 61,5%.
+- **Interpretasi:** status posyandu baru berkaitan dengan cakupan rendah, tetapi data tidak menunjukkan sebabnya; **perlu diverifikasi Dinkes**, termasuk apakah posyandu itu hasil pemekaran.
+- **Impact:** bila daftar prioritas dipakai apa adanya, posyandu baru mendapat tindakan yang sama dengan posyandu lama, padahal kebutuhannya bisa berbeda.
+- **Rekomendasi:** pisahkan daftar cluster ini: 46 posyandu baru mendapat pendampingan pendataan sasaran dan sosialisasi jadwal; 75 posyandu lama mendapat kunjungan rumah.
+
+**2. Sasaran balita posyandu jauh di bawah jumlah penduduk balita**
+- **Data:** Σ Sasaran bayi balita Desember 2025 (laporan posyandu) vs penduduk 0–4 tahun Disdukcapil Sem. II 2025, kelurahan wilayah filter.
+- **Temuan:** Sasaran 23.299 balita = **59%** dari 39.805 penduduk 0–4 tahun.
+- **Interpretasi:** banyak balita terdaftar tidak tercatat sebagai sasaran posyandu (dilayani di tempat lain, pindah, atau tidak terdata).
+- **Impact:** cakupan terlihat lebih tinggi dari kenyataan karena penyebutnya kecil; balita di luar daftar tidak terpantau sama sekali.
+- **Rekomendasi:** puskesmas menyelaraskan daftar sasaran dengan data Disdukcapil per kelurahan setiap semester.
+
+**4. Angka Sasaran di sebagian laporan tidak wajar**
+- **Data:** penanda anomali T09/T10 pada laporan 2026 (ditandai, tidak dihapus).
+- **Temuan:** **630 baris** bertanda anomali; tertinggi di Puskesmas Beruntung Raya (56,2%), Mantuil (28,7%), Pemurus Baru (7,1%) dari baris Terlapor.
+- **Interpretasi:** angka Sasaran/Cakupan di laporan tersebut tidak bisa langsung dipakai sebagai penyebut target.
+- **Impact:** KPI cakupan bias dan alokasi logistik (PMT, vaksin) bisa salah hitung.
+- **Rekomendasi:** puskesmas dengan anomali tertinggi memverifikasi Sasaran sebelum laporan direkap; dashboard tab *Kualitas data* dipakai sebagai daftar periksa bulanan.
+
+FILTER kecamatan Utara | exception []
+   ['**1. Cakupan balita tertinggi pada 2024, lalu turun sampai 2026**', '**5. Posyandu baru 2025 banyak masuk cluster cakupan rendah**']
+
+FILTER cluster percontohan | exception []
+   ['**1. Cakupan balita tertinggi pada 2024, lalu turun sampai 2026**']
+
+FILTER cluster cakupan rendah | exception []
+   ['**1. Cakupan balita tertinggi pada 2024, lalu turun sampai 2026**', '**5. Posyandu baru 2025 dan cluster cakupan rendah**']
+
+FILTER puskesmas pertama | exception []
+   ['**1. Cakupan balita berubah antartahun**']
+
+FILTER cluster belum | exception []
+   []
+
+UJI ULANG versi akhir (label grafik tren dipisah, kata sambung insight 5):
+2023 exception [] 68,5% 376 / 395
+2024 exception [] 74,4% 395 / 395
+2025 exception [] 58,7% 475 / 487
+2026 exception [] 52,2% 431 / 490
+cluster K1  exception []
+cluster K6  exception []
+cluster Belum exception []

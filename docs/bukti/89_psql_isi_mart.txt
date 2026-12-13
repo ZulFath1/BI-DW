@@ -1,0 +1,25 @@
+# Bukti 89_isi_mart - dibuat 2026-12-14 01:48 +0800 dari stack utama (baca saja), batch terakhir mart.dashboard_refresh: scheduled__2026-12-09T18:00:00+00:00
+# Perintah: docker compose exec -T postgres psql -U etl_user -d posyandu_dw -e -f - < sql/validasi/lampiran/89_isi_mart.sql
+SELECT coalesce(t.table_name, 'TOTAL') AS tabel_mart,
+       sum((xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM mart.%I', t.table_name),
+           false, true, '')))[1]::text::bigint) AS jumlah_baris
+FROM information_schema.tables t
+WHERE t.table_schema = 'mart' AND t.table_type = 'BASE TABLE'
+GROUP BY ROLLUP (t.table_name)
+ORDER BY t.table_name NULLS LAST;
+         tabel_mart         | jumlah_baris 
+----------------------------+--------------
+ cluster_profil             |           36
+ dashboard_refresh          |            7
+ hasil_cluster              |          487
+ kelengkapan_bulanan        |          240
+ kpi_cakupan_bulanan        |         1200
+ kpi_kelurahan              |          104
+ kunjungan_posyandu_bulanan |       106020
+ ml_evaluasi                |           45
+ posyandu_profil            |          490
+ quality_gate_terakhir      |            9
+ ringkasan_kualitas         |           49
+ TOTAL                      |       108687
+(12 rows)
+

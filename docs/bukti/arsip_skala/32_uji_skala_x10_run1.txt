@@ -1,0 +1,93 @@
+# Uji skalabilitas data sintetis x10 — 2026-11-16 16:50:57 +0800
+berkas sumber sintetis: 14.5 MB
+batas memori Docker (seluruh VM): 15.5 GiB, CPU: 16
+status akhir: scheduled__2026-11-09T18:00:00+00:00 success (menunggu 7 menit; batas 120 menit)
+## Status & durasi task
+DAG run scheduled__2026-11-09T18:00:00+00:00: state=success, conf={}, mulai=2026-11-16 08:52:24, selesai=2026-11-16 08:59:54
+task_id                                state            try  mulai                selesai            
+init_schema                            success            1  2026-11-16 08:52:24  2026-11-16 08:52:38
+ingest_excel                           success            1  2026-11-16 08:52:38  2026-11-16 08:52:40
+ingest_pdf                             success            1  2026-11-16 08:52:38  2026-11-16 08:52:40
+ingest_web                             success            1  2026-11-16 08:52:38  2026-11-16 08:52:53
+load_staging.staging_laporan           success            1  2026-11-16 08:52:54  2026-11-16 08:54:53
+load_staging.staging_kader             success            1  2026-11-16 08:52:54  2026-11-16 08:53:25
+load_staging.staging_antrop            success            1  2026-11-16 08:52:54  2026-11-16 08:53:16
+load_staging.staging_pdf               success            1  2026-11-16 08:52:54  2026-11-16 08:53:22
+load_staging.staging_web               success            1  2026-11-16 08:53:16  2026-11-16 08:53:17
+transform                              success            1  2026-11-16 08:54:54  2026-11-16 08:56:54
+quality_gate                           success            1  2026-11-16 08:56:55  2026-11-16 08:56:59
+quarantine                             skipped            0  2026-11-16 08:56:59  2026-11-16 08:56:59
+load_dw                                success            1  2026-11-16 08:56:59  2026-11-16 08:57:38
+build_mart                             success            1  2026-11-16 08:57:38  2026-11-16 08:58:02
+train_ml                               success            1  2026-11-16 08:58:03  2026-11-16 08:59:53
+refresh_dashboard                      success            1  2026-11-16 08:59:53  2026-11-16 08:59:54
+## Quality gate
+ kode_cek | lulus |                                                nilai                                                 
+----------+-------+------------------------------------------------------------------------------------------------------
+ Q01      | t     | 2023: 237000; 2024: 237000; 2025: 292200; 2026: 294000; total 1060200
+ Q02      | t     | kunci ganda per tahun 0; versi aktif ganda 0; tanpa versi aktif 0; rentang versi tumpang tindih 0
+ Q03      | t     | persen non-numerik tersisa 0; persen terbaca tetapi hilang di curated 0
+ Q04      | t     | 2023: sasaran 4465170/4465170, cakupan 2557230/2557230 (turunan 120 sel); 2024: sasaran 11913640/119
+ Q05      | t     | FK tanpa pasangan / versi SCD tidak berlaku 0; baris hilang saat lookup {'fact_kunjungan_bulanan': 0
+ Q06      | t     | kolom terlarang: tidak ada
+ Q07      | t     | E1 tidak terpetakan 0 dari 52; E2 baris tidak terpetakan 0; kelurahan posyandu tidak terpetakan 0
+ Q08      | t     | BANJARMASIN BARAT: Σkel 7708 vs buku 7708; BANJARMASIN SELATAN: Σkel 10670 vs buku 10670; BANJARMASI
+ Q09      | t     | jenis kelamin kosong/N/A di fakta 0; fakta 25420 + dihapus T13 20 + ditahan (posyandu tak terpetakan
+(9 rows)
+
+## Task gagal (bila ada): pesan error di dq.batch_log
+ task_name | percobaan_ke | pesan 
+-----------+--------------+-------
+(0 rows)
+
+## Durasi & ukuran per layer
+# Performa & ukuran data — pipeline posyandu
+
+## 1. Durasi task — run sukses terakhir `scheduled__2026-11-09T18:00:00+00:00`
+mulai 2026-11-16 08:52:24 UTC, selesai 08:59:54 UTC, total 451 detik
+
+task                                mulai (+detik)  durasi (detik)
+init_schema                                    0.3            13.8
+ingest_excel                                  14.9             1.5
+ingest_pdf                                    14.9             1.4
+ingest_web                                    14.9            14.3
+load_staging.staging_laporan                  30.3           118.9
+load_staging.staging_kader                    30.3            31.2
+load_staging.staging_antrop                   30.3            21.7
+load_staging.staging_pdf                      30.3            28.0
+load_staging.staging_web                      52.1             1.3
+transform                                    150.0           120.6
+quality_gate                                 271.0             4.6
+quarantine                                                dilewati
+load_dw                                      275.7            38.5
+build_mart                                   314.6            24.2
+train_ml                                     339.3           109.8
+refresh_dashboard                            449.6             0.4
+
+Task terlama: transform 120.6 s, load_staging.staging_laporan 118.9 s, train_ml 109.8 s, load_dw 38.5 s
+
+## 2. Statistik 1 run sukses: min 451 s, median 451 s, maks 451 s
+(run sebelum 16 Nov memakai kode tahap lebih awal: tanpa mart/ML atau dengan uji kegagalan; penyebab selisih durasi tidak diukur terpisah)
+
+## 3. Ukuran data per layer
+bucket raw    :   4 objek, 23,60 MB
+bucket backup :   0 objek, 0,00 MB
+
+schema   tabel      baris  ukuran disk  tabel terbesar
+stg          5  1,091,649    243,00 MB  kunjungan_bulanan (1,060,200 baris, 235,03 MB)
+curated      8  1,160,870    308,03 MB  kunjungan_bulanan (1,060,200 baris, 284,05 MB)
+dq           5      3,059      1,27 MB  dq_log (3,031 baris, 1,11 MB)
+dw          12  1,112,936    180,48 MB  fact_kunjungan_bulanan (1,060,200 baris, 170,34 MB)
+mart        11  1,071,771    241,06 MB  kunjungan_posyandu_bulanan (1,060,200 baris, 236,96 MB)
+database DWH total (termasuk katalog): 982,23 MB
+database metadata Airflow: 10,96 MB
+backup lokal: 36,78 MB (3 dump database + mirror raw zone)
+## Puncak memori & CPU per container (sampel docker stats tiap ±3 detik, 648 sampel)
+container                       memori maks     CPU maks
+airflow-apiserver-1                 671 MiB         115%
+dashboard-1                          80 MiB          40%
+airflow-scheduler-1                1676 MiB         807%
+airflow-dag-processor-1             310 MiB         197%
+datalake-1                          108 MiB           8%
+postgres-1                          952 MiB         144%
+stack posyandu_skala dan volumenya dihapus

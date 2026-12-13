@@ -57,6 +57,8 @@ x-airflow-common: &airflow-common
     LAKE_BUCKET_BACKUP: ${LAKE_BUCKET_BACKUP:-backup}
     PSEUDONYM_KEY: ${PSEUDONYM_KEY}
     DATA_SOURCE_DIR: /opt/airflow/data/source
+    # web = ambil E2 dari portal Satu Data (fallback berkas lokal); lokal = hanya berkas eksternal/ (data sampel)
+    SUMBER_E2: ${SUMBER_E2:-web}
     DATA_UJI_DIR: /opt/airflow/data/uji
     BACKUP_DIR: /opt/airflow/project/backup/output
     # Untuk backup/restore database metadata Airflow. Airflow 3 menyembunyikan
@@ -75,7 +77,8 @@ x-airflow-common: &airflow-common
     - ./sql:/opt/airflow/project/sql:ro
     # Kode backup/restore + hasil backup (backup/output/, diabaikan git) di disk laptop, di luar volume Docker
     - ./backup:/opt/airflow/project/backup
-    - ./data/source:/opt/airflow/data/source:ro
+    # Folder berkas sumber: data asli (bawaan) atau data sampel sintetis (DATA_SUMBER_HOST=./data_sampel/source)
+    - ${DATA_SUMBER_HOST:-./data/source}:/opt/airflow/data/source:ro
     # Salinan data UJI untuk skenario kegagalan (dibuat tests/buat_data_uji.py; tidak di-commit)
     - ./data/uji:/opt/airflow/data/uji
     - airflow_logs:/opt/airflow/logs

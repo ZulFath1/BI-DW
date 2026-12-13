@@ -1,0 +1,32 @@
+# Bukti 49: uji dashboard setelah perubahan periode/kelengkapan (K66), 22 Nov 2026
+# Streamlit AppTest di container dashboard (stack utama: hanya postgres + dashboard yang hidup). Hanya angka agregat.
+
+== tahun 2023: exception = []
+  kartu: Cakupan Bayi Balita Jan–Des 2023 = 68,5%
+    help: Σ cakupan ÷ Σ sasaran pada bulan berdata Jan–Des 2023 (filter KPI K38)
+  kartu: Posyandu terlapor (Des 2023) = 376 / 395
+    help: Posyandu dengan minimal satu kelompok berstatus Terlapor ÷ posyandu yang terdaftar di sheet tahun tsb., pada bulan lengkap terakhir (>= 80% posyandu kota melapor)
+  caption: Bulan tanpa sasaran tidak digambar (bukan 0). Kategori layanan berbeda antartahun, sehingga perbandingan antartahun untuk kelompok selain bayi balita & ibu hamil perlu hati-hati. Area abu-abu menandai bulan dengan data belum lengkap (< 80% posyandu kota melapor); tahun ini: tidak ada.
+  insight 1, baris Data: - **Data:** laporan bulanan Jan–Des 2023, kelompok bayi balita & ibu hamil, filter KPI K38.
+  grafik 'Cakupan Bayi Balita per bulan, Jan–Des 2023 (%)': arsiran belum lengkap = 0, bulan digambar = 2023-01 s.d. 2023-12 (12 bulan)
+  grafik 'Kelengkapan laporan per bulan, Jan–Des 2023 (% posyandu terlapor)': arsiran belum lengkap = 0, bulan digambar = 2023-01 s.d. 2023-12 (12 bulan)
+== tahun 2025: exception = []
+  kartu: Cakupan Bayi Balita Jan–Des 2025 = 58,7%
+    help: Σ cakupan ÷ Σ sasaran pada bulan berdata Jan–Des 2025 (filter KPI K38)
+  kartu: Posyandu terlapor (Des 2025) = 475 / 487
+    help: Posyandu dengan minimal satu kelompok berstatus Terlapor ÷ posyandu yang terdaftar di sheet tahun tsb., pada bulan lengkap terakhir (>= 80% posyandu kota melapor)
+  caption: Bulan tanpa sasaran tidak digambar (bukan 0). Kategori layanan berbeda antartahun, sehingga perbandingan antartahun untuk kelompok selain bayi balita & ibu hamil perlu hati-hati. Area abu-abu menandai bulan dengan data belum lengkap (< 80% posyandu kota melapor); tahun ini: tidak ada.
+  insight 1, baris Data: - **Data:** laporan bulanan Jan–Des 2025, kelompok bayi balita & ibu hamil, filter KPI K38.
+  grafik 'Cakupan Bayi Balita per bulan, Jan–Des 2025 (%)': arsiran belum lengkap = 0, bulan digambar = 2025-01 s.d. 2025-12 (12 bulan)
+  grafik 'Kelengkapan laporan per bulan, Jan–Des 2025 (% posyandu terlapor)': arsiran belum lengkap = 0, bulan digambar = 2025-01 s.d. 2025-12 (12 bulan)
+== tahun 2026: exception = []
+  kartu: Cakupan Bayi Balita Jan–Sep 2026 * = 52,2%
+    help: Σ cakupan ÷ Σ sasaran pada bulan berdata Jan–Sep 2026 (filter KPI K38); data belum lengkap (< 80% posyandu melapor): Sep 39%
+  kartu: Posyandu terlapor (Agu 2026) = 431 / 490
+    help: Posyandu dengan minimal satu kelompok berstatus Terlapor ÷ posyandu yang terdaftar di sheet tahun tsb., pada bulan lengkap terakhir (>= 80% posyandu kota melapor); data belum lengkap (< 80% posyandu melapor): Sep 39%
+  caption: \* Periode Jan–Sep 2026; data belum lengkap (< 80% posyandu melapor): Sep 39%. Angka bulan tersebut dapat berubah setelah laporan susulan masuk.
+  caption: Bulan tanpa sasaran tidak digambar (bukan 0). Kategori layanan berbeda antartahun, sehingga perbandingan antartahun untuk kelompok selain bayi balita & ibu hamil perlu hati-hati. Area abu-abu menandai bulan dengan data belum lengkap (< 80% posyandu kota melapor); tahun ini: Sep. Belum dilaporkan: Okt, Nov, Des 2026.
+  insight 1, baris Data: - **Data:** laporan bulanan Jan–Sep 2026, kelompok bayi balita & ibu hamil, filter KPI K38; data belum lengkap (< 80% posyandu melapor): Sep 39%.
+  grafik 'Cakupan Bayi Balita per bulan, Jan–Sep 2026 (%)': arsiran belum lengkap = 1, bulan digambar = 2026-01 s.d. 2026-09 (9 bulan)
+  grafik 'Kelengkapan laporan per bulan, Jan–Sep 2026 (% posyandu terlapor)': arsiran belum lengkap = 1, bulan digambar = 2026-01 s.d. 2026-09 (9 bulan)
+# (Keterangan 'Area abu-abu' di atas sudah memakai kalimat versi akhir; isi lain tidak berubah, diuji ulang setelah build.)

@@ -13,24 +13,31 @@
 #   - tidak ada port host (stack utama tetap memakai 5432/9000/9001/8081/8501);
 #   - folder hasil backup di-mount READ-ONLY: stack uji bisa membaca backup untuk restore,
 #     tetapi tidak bisa menulis/menghapus backup asli;
-#   - folder sumber bisa diganti (UJI_SUMBER_DIR) untuk mensimulasikan berkas sumber hilang.
+#   - folder sumber bisa diganti (UJI_SUMBER_DIR) untuk mensimulasikan berkas sumber hilang;
+#   - restart: "no" di semua service: stack uji tidak boleh hidup sendiri saat Docker dinyalakan ulang.
+#     (16 Nov 2026 run x50 terputus karena Docker mati; stack uji tertinggal dengan restart
+#     unless-stopped dan melanjutkan run sendiri saat Docker dinyalakan 22 Nov 2026, K65.)
 # Hapus setelah selesai: docker compose -p <nama> -f ... down -v   (hanya volume project uji)
 # =====================================================================
 
 x-uji-airflow: &uji-airflow
+  restart: "no"
   volumes:
-    - ${UJI_SUMBER_DIR:-./data/source}:/opt/airflow/data/source:ro
+    - ${UJI_SUMBER_DIR:-${DATA_SUMBER_HOST:-./data/source}}:/opt/airflow/data/source:ro
     - ./backup/output:/opt/airflow/project/backup/output:ro
 
 services:
   postgres:
+    restart: "no"
     ports: !reset []
   datalake:
+    restart: "no"
     ports: !reset []
   airflow-apiserver:
     <<: *uji-airflow
     ports: !reset []
   dashboard:
+    restart: "no"
     ports: !reset []
   datalake-init:
     <<: *uji-airflow

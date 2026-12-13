@@ -26,7 +26,7 @@ def ambil_kunci() -> bytes:
 
 
 def normalisasi_nama(nama: str) -> str:
-    """Spasi berlebih dibuang dan huruf diseragamkan agar 'Siti  Aminah ' = 'SITI AMINAH'."""
+    """Spasi berlebih dibuang dan huruf diseragamkan agar 'Nama  Contoh ' = 'NAMA CONTOH'."""
     return " ".join(str(nama).split()).upper()
 
 

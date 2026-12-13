@@ -1,0 +1,35 @@
+# Bukti 74_backup_folder_bucket - dibuat 2026-12-13 16:03 +0800 dari stack utama (baca saja)
+# Perintah: docker compose exec -T -w /opt/airflow/project airflow-scheduler python -m tests.bukti_lampiran_lake 74
+$ isi folder backup lokal backup/output
+db/20261116_140048/  airflow.dump 206,107 B, manifest.json 4,489 B, posyandu_dw.dump 3,218,068 B
+db/20261116_155021/  airflow.dump 208,986 B, manifest.json 4,488 B, posyandu_dw.dump 3,211,914 B
+db/20261204_175931/  airflow.dump 212,432 B, manifest.json 4,502 B, posyandu_dw.dump 3,193,391 B
+db/20261210_172810/  airflow.dump 214,148 B, manifest.json 4,502 B, posyandu_dw.dump 3,193,675 B
+db/20261211_095320/  airflow.dump 216,331 B, manifest.json 4,502 B, posyandu_dw.dump 3,254,893 B
+db/20261212_113527/  airflow.dump 217,059 B, manifest.json 4,502 B, posyandu_dw.dump 3,255,020 B
+db/20261213_141513/  airflow.dump 217,885 B, manifest.json 4,502 B, posyandu_dw.dump 3,255,131 B
+lake/  mirror raw zone: 20 berkas, 38,06 MiB
+total folder backup: 61,05 MiB
+
+$ s3.list_objects_v2(Bucket='backup')  (21 objek, 22,99 MiB)
+2026-11-16 06:00     206,107  db/20261116_140048/airflow.dump
+2026-11-16 06:00       4,489  db/20261116_140048/manifest.json
+2026-11-16 06:00   3,218,068  db/20261116_140048/posyandu_dw.dump
+2026-11-16 07:50     208,986  db/20261116_155021/airflow.dump
+2026-11-16 07:50       4,488  db/20261116_155021/manifest.json
+2026-11-16 07:50   3,211,914  db/20261116_155021/posyandu_dw.dump
+2026-12-04 09:59     212,432  db/20261204_175931/airflow.dump
+2026-12-04 09:59       4,502  db/20261204_175931/manifest.json
+2026-12-04 09:59   3,193,391  db/20261204_175931/posyandu_dw.dump
+2026-12-10 09:28     214,148  db/20261210_172810/airflow.dump
+2026-12-10 09:28       4,502  db/20261210_172810/manifest.json
+2026-12-10 09:28   3,193,675  db/20261210_172810/posyandu_dw.dump
+2026-12-11 01:53     216,331  db/20261211_095320/airflow.dump
+2026-12-11 01:53       4,502  db/20261211_095320/manifest.json
+2026-12-11 01:53   3,254,893  db/20261211_095320/posyandu_dw.dump
+2026-12-12 03:35     217,059  db/20261212_113527/airflow.dump
+2026-12-12 03:35       4,502  db/20261212_113527/manifest.json
+2026-12-12 03:35   3,255,020  db/20261212_113527/posyandu_dw.dump
+2026-12-13 06:15     217,885  db/20261213_141513/airflow.dump
+2026-12-13 06:15       4,502  db/20261213_141513/manifest.json
+2026-12-13 06:15   3,255,131  db/20261213_141513/posyandu_dw.dump

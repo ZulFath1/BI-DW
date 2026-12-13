@@ -1,0 +1,111 @@
+# Bukti 60 - Jumlah baris dan ukuran tiap layer, serta run terjadwal pertama (diukur 12 Des 2026)
+# Perintah: tests.ukur_performa.ukuran() + rincian pg_total_relation_size per tabel + daftar raw zone per sumber
+# Batch yang ada di DWH/mart: scheduled__2026-12-09T18:00:00+00:00 (run terjadwal tanggal 10, dipicu cron 0 2 10 * *)
+
+
+## 3. Ukuran data per layer
+bucket raw    :  19 objek, 38,05 MB (termasuk 1 objek uji/ 2,20 MB)
+bucket backup :  21 objek, 22,95 MB
+
+schema   tabel      baris  ukuran disk  tabel terbesar
+stg          5    110,154     45,04 MB  kunjungan_bulanan (106,020 baris, 43,01 MB)
+curated      8    120,587     42,32 MB  kunjungan_bulanan (106,020 baris, 37,00 MB)
+dq           5      1,734      0,80 MB  dq_log (1,278 baris, 0,44 MB)
+dw          12    115,871     38,21 MB  fact_kunjungan_bulanan (106,020 baris, 34,13 MB)
+mart        11    108,687     44,11 MB  kunjungan_posyandu_bulanan (106,020 baris, 42,36 MB)
+database DWH total (termasuk katalog): 179,62 MB
+database metadata Airflow: 11,81 MB
+backup lokal: 61,01 MB (7 dump database + mirror raw zone)
+
+## 3b. Rincian per tabel (baris, ukuran disk termasuk indeks)
+curated  alat_snapshot                          4,900 baris    1,42 MB
+curated  kader_snapshot                         2,542 baris    1,00 MB
+curated  kelurahan                                 52 baris    0,09 MB
+curated  kunjungan_bulanan                    106,020 baris   37,00 MB
+curated  pemetaan_posyandu                      4,802 baris    1,85 MB
+curated  penduduk_kelurahan                     1,664 baris    0,57 MB
+curated  posyandu_versi                           503 baris    0,27 MB
+curated  stunting_kelurahan                       104 baris    0,12 MB
+dq       batch_log                                252 baris    0,14 MB
+dq       dq_log                                 1,278 baris    0,44 MB
+dq       ingest_manifest                           70 baris    0,09 MB
+dq       quality_result                           129 baris    0,10 MB
+dq       quarantine                                 5 baris    0,03 MB
+dw       dim_alat                                  11 baris    0,05 MB
+dw       dim_kelompok_sasaran                       5 baris    0,05 MB
+dw       dim_kelompok_umur                         16 baris    0,08 MB
+dw       dim_kelurahan                             52 baris    0,11 MB
+dw       dim_posyandu                             503 baris    0,65 MB
+dw       dim_status_data                            5 baris    0,07 MB
+dw       dim_waktu                                 49 baris    0,05 MB
+dw       fact_alat_snapshot                     4,900 baris    1,10 MB
+dw       fact_kader_snapshot                    2,542 baris    1,29 MB
+dw       fact_kunjungan_bulanan               106,020 baris   34,13 MB
+dw       fact_penduduk_kelurahan                1,664 baris    0,53 MB
+dw       fact_stunting_kelurahan                  104 baris    0,11 MB
+mart     cluster_profil                            36 baris    0,11 MB
+mart     dashboard_refresh                          7 baris    0,03 MB
+mart     hasil_cluster                            487 baris    0,30 MB
+mart     kelengkapan_bulanan                      240 baris    0,12 MB
+mart     kpi_cakupan_bulanan                    1,200 baris    0,49 MB
+mart     kpi_kelurahan                            104 baris    0,09 MB
+mart     kunjungan_posyandu_bulanan           106,020 baris   42,36 MB
+mart     ml_evaluasi                               45 baris    0,09 MB
+mart     posyandu_profil                          490 baris    0,38 MB
+mart     quality_gate_terakhir                      9 baris    0,06 MB
+mart     ringkasan_kualitas                        49 baris    0,07 MB
+stg      antrop                                   491 baris    0,20 MB
+stg      kader                                  2,545 baris    1,27 MB
+stg      kunjungan_bulanan                    106,020 baris   43,01 MB
+stg      penduduk_kelompok_umur                   992 baris    0,43 MB
+stg      stunting_kelurahan                       106 baris    0,12 MB
+view di dw/mart: 1
+
+## 3c. Isi raw zone per sumber (objek, ukuran)
+e1_disdukcapil_agregat_2025s2   3 objek   26,06 MB
+e2_stunting_2024       5 objek    1,07 MB
+e2_stunting_2025       7 objek    1,50 MB
+internal_laporan_posyandu   3 objek    7,22 MB
+uji                    1 objek    2,20 MB
+
+Catatan raw zone: 18 objek data + 1 objek uji/ (berkas uji quality gate). Folder per tanggal ingest
+(2026-11-15, 2026-11-16, 2026-12-10) bersifat append-only; Excel dan PDF di-ingest ulang per run dengan SHA-256 sama.
+E2 tidak diunggah ulang bila isi portal tidak berubah (status 'tidak_berubah').
+
+## 4. Run terjadwal posyandu_pipeline (Airflow, tabel dag_run/task_instance dan dq.batch_log)
+posyandu_backup | scheduled__2026-12-03T17:00:00+00:00 | scheduled | success | 2026-12-04 09:59:25.753434+00 | 2026-12-04 09:59:37.821084+00 | 12
+posyandu_backup | scheduled__2026-12-09T17:00:00+00:00 | scheduled | success | 2026-12-10 09:28:03.837941+00 | 2026-12-10 09:28:19.770709+00 | 16
+posyandu_pipeline | scheduled__2026-12-09T18:00:00+00:00 | scheduled | success | 2026-12-10 09:28:03.84708+00 | 2026-12-10 09:29:20.152774+00 | 76
+posyandu_backup | scheduled__2026-12-10T17:00:00+00:00 | scheduled | success | 2026-12-11 01:48:04.479213+00 | 2026-12-11 01:53:26.97887+00 | 322
+posyandu_backup | scheduled__2026-12-11T17:00:00+00:00 | scheduled | success | 2026-12-12 03:35:09.105291+00 | 2026-12-12 03:35:34.512639+00 | 25
+status task run pipeline 10 Des (state | jumlah | percobaan maks):
+skipped | 1 | 0
+success | 15 | 1
+
+dq.batch_log run pipeline 10 Des (task | status | percobaan | detik | baris):
+init_schema | SUKSES | 1 | 0.0 | 7
+ingest_web | SUKSES | 1 | 2.1 | 2
+ingest_e1_disdukcapil_agregat_2025s2 | SUKSES | 1 | 0.4 | 1
+ingest_internal_laporan_posyandu | SUKSES | 1 | 0.3 | 1
+staging_pdf | SUKSES | 1 | 15.9 | 992
+staging_antrop | SUKSES | 1 | 0.6 | 491
+staging_kader | SUKSES | 1 | 0.8 | 2545
+staging_laporan | SUKSES | 1 | 9.2 | 106020
+staging_web | SUKSES | 1 | 0.4 | 106
+transform | SUKSES | 1 | 10.0 | 120587
+quality_gate | SUKSES | 1 | 0.3 | 6
+load_dw | SUKSES | 1 | 3.4 | 115230
+build_mart | SUKSES | 1 | 2.0 | 108112
+train_ml | SUKSES | 1 | 19.6 | 487
+refresh_dashboard | SUKSES | 1 | 0.1 | 487
+
+Hasil run terjadwal = run acuan ukur_x1__20261116: fakta 106.020 baris, sum sasaran 6.283.900, 2.073 baris anomali,
+model kmeans_v2_internal_k6 Silhouette 0,2113 DBI 1,2741 ARI 0,906, ukuran cluster 121/31/59/71/117/88.
+
+## 5. Retry nyata: posyandu_backup 11 Des (scheduled__2026-12-10T17:00:00+00:00)
+backup_database | GAGAL | 1 | 2026-12-11 01:48:15.135301+00 | [on_retry_callback] percobaan gagal, Airflow akan mencoba ulang (percobaan ke-1): tidak diketahui
+backup_database | SUKSES | 2 | 2026-12-11 01:53:20.727367+00 | db/20261211_095320: posyandu_dw 3,254,893 byte (253 entri TOC), airflow 216,331 byte (475 entri TOC); total 3,471,224 by
+mirror_lake | SUKSES | 1 | 2026-12-11 01:53:25.612986+00 | 19 objek (39,895,058 byte): 0 disalin baru, 19 sudah ada di mirror
+retensi_backup | SUKSES | 1 | 2026-12-11 01:53:26.683647+00 | 6 dump lokal; dihapus 0 (-); aturan 7 harian + 4 mingguan
+Log percobaan 1 berhenti di tahap 'Pre Execute' tanpa pesan error; penyebab pasti belum dipastikan.
+Percobaan 2 (setelah jeda retry 5 menit) berhasil; callback on_retry mencatat kegagalan ke dq.batch_log.

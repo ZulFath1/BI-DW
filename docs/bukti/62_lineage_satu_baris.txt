@@ -1,0 +1,10 @@
+# Bukti 62 - Lineage satu baris fakta: dw -> stg (sheet, baris, kolom Excel) -> dq.ingest_manifest -> raw zone
+# Query: sql/validasi/05_lineage.sql (dijalankan 12 Des 2026). kolom_sumber_awal 286 = kolom Excel ke-286 = Desember x Bayi Balita x Sasaran
+
+               batch_id               | tahun_sheet | baris_sumber | kolom_sumber_awal | bulan_ke | kelompok_ke | sasaran_asli | sasaran | cakupan_asli | cakupan |                                objek_raw                                 | sha256_awal  
+--------------------------------------+-------------+--------------+-------------------+----------+-------------+--------------+---------+--------------+---------+--------------------------------------------------------------------------+--------------
+ scheduled__2026-12-09T18:00:00+00:00 |        2025 |            5 |               286 |       12 |           2 | 26           |      26 | 7            |       7 | raw/internal_laporan_posyandu/2026-12-10/Laporan_Kunjungan_Posyandu.xlsx | f21c45b8000f
+ scheduled__2026-12-09T18:00:00+00:00 |        2025 |            6 |               286 |       12 |           2 | 77           |      77 | 13           |      13 | raw/internal_laporan_posyandu/2026-12-10/Laporan_Kunjungan_Posyandu.xlsx | f21c45b8000f
+ scheduled__2026-12-09T18:00:00+00:00 |        2025 |            7 |               286 |       12 |           2 | 64           |      64 | 35           |      35 | raw/internal_laporan_posyandu/2026-12-10/Laporan_Kunjungan_Posyandu.xlsx | f21c45b8000f
+(3 rows)
+

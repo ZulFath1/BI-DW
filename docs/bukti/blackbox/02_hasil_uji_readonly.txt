@@ -1,0 +1,11 @@
+# Hasil uji BB27: operasi tulis lewat koneksi dashboard (user read-only)
+user koneksi: dashboard_ro; default_transaction_read_only = on; SELECT mart.hasil_cluster = 487 baris
+[DITOLAK] INSERT ke mart: ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction
+[DITOLAK] UPDATE mart: ReadOnlySqlTransaction: cannot execute UPDATE in a read-only transaction
+[DITOLAK] DELETE dw: ReadOnlySqlTransaction: cannot execute DELETE in a read-only transaction
+[DITOLAK] TRUNCATE dw: ReadOnlySqlTransaction: cannot execute TRUNCATE TABLE in a read-only transaction
+[DITOLAK] CREATE TABLE: ReadOnlySqlTransaction: cannot execute CREATE TABLE in a read-only transaction
+[DITOLAK] DROP TABLE: ReadOnlySqlTransaction: cannot execute DROP TABLE in a read-only transaction
+[DITOLAK] Matikan read-only lalu INSERT: InsufficientPrivilege: permission denied for table dashboard_refresh
+Pemeriksaan akhir: baris 'uji_blackbox' di mart.dashboard_refresh = 0; tabel mart.uji_blackbox tidak ada = True
+RINGKASAN READONLY: 7 percobaan tulis, 7 ditolak; status Berhasil

@@ -152,7 +152,7 @@ quality check Q01–Q09, galaxy schema) **tetap dipakai** kecuali tercatat di si
   kader, % kader terlatih, rasio stunting kelurahan; improvement "tanpa vs dengan fitur eksternal".
 - **Sekarang:** perbandingan tetap dijalankan (set `v1_internal`, `v2_internal`, `v2_internal+eksternal`), tetapi
   model terpilih `kmeans_v2_internal_k6` tidak memakai kelengkapan (475/487 posyandu = 100%) dan rasio stunting
-  (Silhouette K=6 turun 0,208 → 0,179). Jumlah anomali dipakai sebagai **persen** baris anomali (log1p) agar
+  (Silhouette K=6 turun 0,211 → 0,181 pada run final; 0,208 → 0,179 pada run sebelum K58). Jumlah anomali dipakai sebagai **persen** baris anomali (log1p) agar
   tidak bergantung pada banyaknya kelompok yang dilaporkan.
 - **Menjelaskan ke dosen:** ini hasil tahap Improvement → Comparison yang diminta; menolak fitur juga hasil.
 
@@ -183,6 +183,7 @@ quality check Q01–Q09, galaxy schema) **tetap dipakai** kecuali tercatat di si
 | P16 | Keluaran ML | `hasil_cluster` berisi nomor cluster | + nama cluster bagi dinas, tingkat prioritas, rekomendasi, peringkat & alasan per posyandu (K48, K49) | 16 Nov 2026 |
 | P17 | Backup | `pg_dump` + mirror bucket, harian/mingguan | Sesuai rancangan, ditambah: dump metadata Airflow, manifest verifikasi (md5 isi tabel), retensi 7 harian + 4 mingguan, proses ulang dari raw zone (K54–K56) | 16 Nov 2026 |
 | P18 | Uji end-to-end | Tidak dirinci | Stack terpisah dari volume kosong + uji pemulihan dengan berkas sumber dihapus (K57) | 16 Nov 2026 |
+| P19 | Ukuran penyimpanan & schema | "beberapa megabita hingga puluhan megabita, belum diukur"; 3 schema (stg, dw, dq) | 176 MB database DWH terukur; 5 schema (stg, curated, dq, dw, mart) + raw zone 27 MB + metadata Airflow 12 MB | 16 Nov 2026 |
 
 ### P15 — syarat ukuran cluster adalah kebutuhan bisnis
 - **Model terbaik menurut Silhouette** (K 3–6, stabil): `agglo_v1_internal_k3`, Silhouette 0,357, ukuran
@@ -198,3 +199,17 @@ quality check Q01–Q09, galaxy schema) **tetap dipakai** kecuali tercatat di si
   diperoleh kegunaan. Kedua model ditampilkan berdampingan di `docs/bukti/26_ml_perbandingan.txt` bagian B–C.
 - **Menjelaskan ke dosen:** "Metrik evaluasi clustering mengukur keterpisahan, bukan kegunaan. Kami memasang
   batas bisnis lebih dulu (cluster ≥ 5%, K 3–6, stabil), lalu memilih metrik terbaik di dalam batas itu."
+
+### P19 — ukuran penyimpanan dan jumlah schema (dicatat 16 Nov 2026)
+- **UTS 5.3 Storage (kutipan):** "Ukuran penyimpanan diperkirakan kecil (beberapa megabita hingga puluhan
+  megabita) dan belum diukur." Rancangan UTS: satu PostgreSQL dengan **tiga** schema (stg, dw, dq) + Metabase.
+  Catatan: dokumen UTS tidak menyebut angka "±50 MB"; yang tertulis hanya rentang di atas.
+- **Terukur (bukti 27, run `final2_tahap10__20261116`):** database DWH **176 MB** (stg 44 MB, curated 41 MB,
+  dw 37 MB, mart 44 MB, dq 0,7 MB, sisanya katalog), metadata Airflow 12 MB, raw zone 27 MB, backup lokal 37 MB.
+- **Kenapa lebih besar:** (1) kini **lima** schema, dan empat di antaranya (stg, curated, dw, mart) masing-masing
+  menyimpan ±106 ribu baris grain kunjungan; (2) staging menyimpan nilai asli sebagai teks + nomor baris sumber
+  (lineage); (3) indeks PK/FK; (4) `mart.kunjungan_posyandu_bulanan` menyimpan teks wilayah per baris untuk filter
+  dashboard (K52). Data lake, metadata Airflow, dan backup juga belum ada di rancangan UTS.
+- **Menjelaskan ke dosen:** estimasi UTS benar untuk DWH saja (dw 37 MB = "puluhan megabita"). Total lebih besar
+  karena arsitektur UAS menambah layer (curated, mart) demi kualitas data dan dashboard. Ukurannya tetap kecil
+  untuk satu server.

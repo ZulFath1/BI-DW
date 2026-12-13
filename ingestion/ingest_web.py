@@ -31,6 +31,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import time
 from datetime import datetime
 
@@ -101,6 +102,8 @@ def ingest_stunting(batch_id: str, tahun_list: tuple[int, ...] = (2024, 2025),
             sumber = kode_sumber(tahun)
             waktu_ambil = datetime.now(ZONA_WAKTU)
             try:
+                if os.environ.get("SUMBER_E2", "web") == "lokal":  # data sampel: portal tidak dihubungi
+                    raise SumberTidakTersediaError("SUMBER_E2=lokal, portal tidak dihubungi")
                 isi, status, ctype = unduh_halaman(url)
                 cara, asal = "web", url
             except SumberTidakTersediaError as err_web:

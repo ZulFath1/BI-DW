@@ -1,0 +1,57 @@
+# Bukti 61 dibuat 12 Des 2026 dengan skrip analisis drift (hanya baca mart, tanpa retraining).
+Sumber: mart.kunjungan_posyandu_bulanan, batch ['scheduled__2026-12-09T18:00:00+00:00'] ; hanya baca, model tidak dilatih ulang.
+Cakupan = sum(cakupan_kpi)/sum(sasaran_kpi) per posyandu (filter K38 sudah melekat di kolom *_kpi).
+Periode pembanding utama Jan-Agu, karena 2026 baru lengkap s.d. Agustus.
+
+## A. Distribusi cakupan per posyandu, Bayi Balita, Jan-Agu
+tahun | posyandu | kota % | p10 | p25 | median | p75 | p90 | <50% | >100%
+2023 | 395 | 68,1 | 51,6 | 59,6 | 71,0 | 79,3 | 88,7 | 8,4% | 0,0%
+2024 | 395 | 74,2 | 57,1 | 65,4 | 74,2 | 83,9 | 92,6 | 2,5% | 0,0%
+2025 | 487 | 60,5 | 36,4 | 51,0 | 63,9 | 76,1 | 85,0 | 23,8% | 0,2%
+2026 | 482 | 52,1 | 27,2 | 41,2 | 54,8 | 68,1 | 76,5 | 41,1% | 0,0%
+
+PSI dan uji KS (dua sampel) distribusi cakupan per posyandu:
+pasangan | PSI | KS D | p-value
+2023 -> 2024 | 0,125 | 0,132 | 0.0021
+2023 -> 2025 | 0,384 | 0,190 | 2.4e-07
+2023 -> 2026 | 1,206 | 0,375 | 1.1e-27
+2024 -> 2025 | 0,602 | 0,284 | 4.9e-16
+2025 -> 2026 | 0,233 | 0,199 | 6.8e-09
+
+## A. Distribusi cakupan per posyandu, Ibu Hamil, Jan-Agu
+tahun | posyandu | kota % | p10 | p25 | median | p75 | p90 | <50% | >100%
+2023 | 366 | 72,4 | 42,1 | 58,6 | 81,2 | 96,8 | 100,0 | 15,0% | 0,0%
+2024 | 394 | 72,4 | 45,9 | 61,2 | 78,9 | 94,4 | 100,0 | 12,9% | 1,0%
+2025 | 479 | 58,4 | 29,2 | 46,2 | 66,7 | 82,6 | 100,0 | 26,7% | 0,2%
+2026 | 469 | 51,2 | 21,4 | 37,5 | 55,6 | 73,1 | 87,5 | 40,7% | 0,2%
+
+PSI dan uji KS (dua sampel) distribusi cakupan per posyandu:
+pasangan | PSI | KS D | p-value
+2023 -> 2024 | 0,016 | 0,060 | 0.48
+2023 -> 2025 | 0,380 | 0,253 | 3.3e-12
+2023 -> 2026 | 0,933 | 0,357 | 7.7e-24
+2024 -> 2025 | 0,333 | 0,214 | 3.5e-09
+2025 -> 2026 | 0,174 | 0,188 | 7.5e-08
+
+## B. Karakteristik input per tahun (semua kelompok, Jan-Agu)
+tahun | posyandu muncul | baris | % Terlapor | median Sasaran (Terlapor, >0) | % baris Terlapor beranomali
+2023 | 395 | 15,800 | 49,6% | 35 | 2,5%
+2024 | 395 | 15,800 | 54,1% | 25 | 2,7%
+2025 | 487 | 19,480 | 95,6% | 35 | 1,4%
+2026 | 490 | 19,600 | 93,5% | 53 | 3,4%
+Catatan: % Terlapor 2026 dihitung atas Jan-Agu saja; status lain = Tidak berlaku / Tidak terisi / Belum dilaporkan.
+
+## C. Dampak ke model: fitur cakupan 2025 vs 2026 (Jan-Agu), posyandu yang sudah ber-cluster
+Ibu Hamil: 463 posyandu punya data kedua tahun; median selisih 2026-2025 = -4,8 poin; turun > 20 poin: 135 (29,2%); PSI 2025->2026 = 0,168
+Bayi Balita: 480 posyandu punya data kedua tahun; median selisih 2026-2025 = -5,7 poin; turun > 20 poin: 89 (18,5%); PSI 2025->2026 = 0,225
+
+Per cluster (Bayi Balita, Jan-Agu): posyandu | median 2025 | median 2026 | median selisih
+K1 Cakupan rendah | 117 | 49,2 | 44,0 | -4,8
+K2 Kader banyak, cakupan rendah | 31 | 48,2 | 47,6 | -2,8
+K3 Kekurangan alat antropometri | 59 | 57,7 | 56,3 | -1,8
+K4 Pencatatan perlu diverifikasi | 71 | 77,9 | 61,5 | -16,4
+K5 Cakupan baik, kader belum terlatih | 114 | 73,5 | 60,9 | -7,4
+K6 Kinerja baik (percontohan) | 88 | 70,8 | 65,8 | -3,6
+
+Fitur snapshot (alat Juni 2026, kader 2026) hanya punya satu titik waktu, jadi drift-nya tidak dapat diukur.
+Ambang PSI yang lazim dipakai (konvensi praktik, bukan aturan baku): < 0,1 stabil; 0,1-0,25 sedang; > 0,25 besar.

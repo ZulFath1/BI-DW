@@ -6,5 +6,13 @@ headless = true
 [browser]
 gatherUsageStats = false
 
+[client]
+toolbarMode = "minimal"   # sembunyikan menu pengembang Streamlit
+
 [theme]
 base = "light"
+primaryColor = "#257de0"            # aksen kontrol (filter, tab aktif); sama dengan warna seri tunggal grafik
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f6f7"
+textColor = "#1d2125"
+font = "sans serif"

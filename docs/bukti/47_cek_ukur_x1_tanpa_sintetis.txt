@@ -1,0 +1,52 @@
+# Bukti 47: run ukur_x1 di stack utama, tidak ada data sintetis di skema utama (query baca, 22 Nov 2026)
+
+== 1. Run posyandu_pipeline di Airflow UTAMA sejak 16 Nov 2026 (database metadata 'airflow')
+          run_id           | run_type |  state  |          start_date           |           end_date            | conf 
+---------------------------+----------+---------+-------------------------------+-------------------------------+------
+ tahap10_lengkap__20261116 | manual   | success | 2026-11-16 05:42:16.51723+00  | 2026-11-16 05:43:22.409385+00 | {}
+ final_tahap10__20261116   | manual   | success | 2026-11-16 05:59:39.699754+00 | 2026-11-16 06:00:37.0274+00   | {}
+ final2_tahap10__20261116  | manual   | success | 2026-11-16 07:45:11.077576+00 | 2026-11-16 07:46:14.04635+00  | {}
+ ukur_x1__20261116         | manual   | success | 2026-11-16 14:27:45.130081+00 | 2026-11-16 14:29:03.698219+00 | {}
+(4 rows)
+
+== 2. Batch yang menulis ke DWH utama sejak 16 Nov 2026 (dq.batch_log)
+               batch_id               |             mulai             |            selesai            | task |    status    
+--------------------------------------+-------------------------------+-------------------------------+------+--------------
+ uji_c_pulih__20261116                | 2026-11-16 05:31:57.505532+00 | 2026-11-16 05:33:41.3544+00   |    4 | SUKSES
+ tahap10_lengkap__20261116            | 2026-11-16 05:42:21.344077+00 | 2026-11-16 05:43:21.59775+00  |   15 | SUKSES
+ scheduled__2026-11-15T17:00:00+00:00 | 2026-11-16 05:43:43.163399+00 | 2026-11-16 05:51:00.053181+00 |    7 | GAGAL,SUKSES
+ uji_urutan_ml__20261116              | 2026-11-16 05:55:00.330729+00 | 2026-11-16 05:55:18.040202+00 |    1 | SUKSES
+ final_tahap10__20261116              | 2026-11-16 05:59:40.15192+00  | 2026-11-16 06:00:36.146631+00 |   15 | SUKSES
+ backup_manual__20261116              | 2026-11-16 06:00:48.446919+00 | 2026-11-16 06:00:54.018232+00 |    3 | SUKSES
+ final2_tahap10__20261116             | 2026-11-16 07:45:16.169116+00 | 2026-11-16 07:46:13.923962+00 |   15 | SUKSES
+ backup_final__20261116               | 2026-11-16 07:50:21.300508+00 | 2026-11-16 07:50:26.267145+00 |    3 | SUKSES
+ ukur_x1__20261116                    | 2026-11-16 14:27:51.69955+00  | 2026-11-16 14:29:03.435799+00 |   15 | SUKSES
+(9 rows)
+
+== 3. Jumlah baris inti DWH utama
+                t                | count  
+---------------------------------+--------
+ mart.hasil_cluster              |    487
+ dw.dim_posyandu                 |    503
+ dw.fact_kader_snapshot          |   2542
+ dw.fact_alat_snapshot           |   4900
+ dw.fact_kunjungan_bulanan       | 106020
+ mart.kunjungan_posyandu_bulanan | 106020
+ stg.kunjungan_bulanan           | 106020
+ curated.kunjungan_bulanan       | 106020
+(8 rows)
+
+== 4. Pindai kata SINTETIS di setiap baris semua tabel schema stg, curated, dq, dw, mart
+NOTICE:  tabel diperiksa: 41, tabel berisi SINTETIS: 0
+== 5. Label cluster per posyandu: mart sekarang (batch ukur_x1) vs backup backup_final__20261116 (berisi run final2_tahap10)
+   Sumber run final: pg_restore --data-only -t hasil_cluster dari backup/output/db/20261116_155021/posyandu_dw.dump ke stdout (tanpa restore).
+   baris run final 487 | baris sekarang 487 | posyandu tanpa pasangan 0
+   batch run final: final2_tahap10__20261116 | batch sekarang: ukur_x1__20261116
+   jumlah posyandu berbeda: posyandu_key 0 cluster 0 label 0 kelompok_aturan 0 tingkat 0 peringkat 0 alasan 0
+   selisih maksimum jarak_centroid 0 skor_kebutuhan 0
+
+== 6. Stack uji posyandu_skala: dihapus 22 Nov 2026 (docker compose -p posyandu_skala ... down -v) setelah hasilnya diarsipkan
+   volume tersisa: posyandu_airflow_auth
+   volume tersisa: posyandu_airflow_logs
+   volume tersisa: posyandu_lake_data
+   volume tersisa: posyandu_pg_data

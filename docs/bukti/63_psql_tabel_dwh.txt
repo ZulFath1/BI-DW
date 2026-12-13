@@ -1,0 +1,40 @@
+# Bukti 63: daftar tabel data warehouse (schema dw) dan jumlah barisnya, lewat psql
+# Diambil 13 Des 2026 14:58 WITA pada stack utama (batch scheduled__2026-12-09T18:00:00+00:00).
+# Perintah: docker compose exec -T postgres psql -U etl_user -d posyandu_dw -e -f - < sql/validasi/06_daftar_tabel_dw.sql
+
+SELECT current_user AS pengguna, current_database() AS basis_data, version() ~ 'PostgreSQL 16' AS postgres_16;
+ pengguna | basis_data  | postgres_16 
+----------+-------------+-------------
+ etl_user | posyandu_dw | t
+(1 row)
+
+SELECT t.table_name AS tabel,
+       CASE WHEN t.table_name LIKE 'fact%' THEN 'fakta' ELSE 'dimensi' END AS jenis,
+       (xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM dw.%I', t.table_name), false, true, '')))[1]::text::bigint AS jumlah_baris
+FROM information_schema.tables t
+WHERE t.table_schema = 'dw' AND t.table_type = 'BASE TABLE'
+ORDER BY 2 DESC, 1;
+          tabel          |  jenis  | jumlah_baris 
+-------------------------+---------+--------------
+ fact_alat_snapshot      | fakta   |         4900
+ fact_kader_snapshot     | fakta   |         2542
+ fact_kunjungan_bulanan  | fakta   |       106020
+ fact_penduduk_kelurahan | fakta   |         1664
+ fact_stunting_kelurahan | fakta   |          104
+ dim_alat                | dimensi |           11
+ dim_kelompok_sasaran    | dimensi |            5
+ dim_kelompok_umur       | dimensi |           16
+ dim_kelurahan           | dimensi |           52
+ dim_posyandu            | dimensi |          503
+ dim_status_data         | dimensi |            5
+ dim_waktu               | dimensi |           49
+(12 rows)
+
+SELECT count(*) AS tabel_dw,
+       sum((xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM dw.%I', table_name), false, true, '')))[1]::text::bigint) AS total_baris
+FROM information_schema.tables WHERE table_schema = 'dw' AND table_type = 'BASE TABLE';
+ tabel_dw | total_baris 
+----------+-------------
+       12 |      115871
+(1 row)
+

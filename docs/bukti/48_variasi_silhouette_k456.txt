@@ -1,0 +1,23 @@
+# Bukti 48: variasi alami Silhouette K-Means K = 4/5/6 (22 Nov 2026)
+# Model produksi TIDAK dilatih ulang: skrip membaca mart.posyandu_profil (SELECT), memakai muat_profil/siapkan_fitur/set v2_internal
+# dari ml/clustering.py, menghitung di memori, tidak menulis ke database. Dijalankan di container sekali pakai (run --rm --no-deps).
+# Pembanding: produksi (seed 42) Silhouette K4 0,2114 / K5 0,2106 / K6 0,2113; ambang seri aturan K39 = 0,02.
+
+data: 487 posyandu, 6 fitur (v2_internal), preprocessing sama dengan produksi
+## A. Variasi antar 20 seed (data penuh, n_init=20 seperti produksi; seed 0..19)
+K=4: rata2 0.2094  sd 0.0028  min 0.2005  maks 0.2108  rentang 0.0104  nilai unik 11
+K=5: rata2 0.2105  sd 0.0002  min 0.2099  maks 0.2107  rentang 0.0008  nilai unik 10
+K=6: rata2 0.2119  sd 0.0007  min 0.2102  maks 0.2127  rentang 0.0025  nilai unik 17
+## A2. Variasi antar 20 seed dengan n_init=1 (satu inisialisasi; menunjukkan sensitivitas K-Means tanpa pengulangan)
+K=4: rata2 0.1934  sd 0.0107  min 0.1801  maks 0.2108
+K=5: rata2 0.1998  sd 0.0120  min 0.1749  maks 0.2196
+K=6: rata2 0.2080  sd 0.0103  min 0.1714  maks 0.2196
+## B. Subsampling 200 kali (80% posyandu tanpa pengembalian, sampel sama untuk K=4/5/6; n_init=20, random_state=42)
+K=4: Silhouette rata2 0.2087  sd 0.0068  P2.5 0.1930  median 0.2100  P97.5 0.2195 | DBI median 1.5139
+K=5: Silhouette rata2 0.2113  sd 0.0046  P2.5 0.2024  median 0.2112  P97.5 0.2197 | DBI median 1.3431
+K=6: Silhouette rata2 0.2131  sd 0.0047  P2.5 0.2049  median 0.2129  P97.5 0.2234 | DBI median 1.2663
+selisih berpasangan K=6 − K=4: rata2 0.0044  sd 0.0064  P2.5 -0.0056  P97.5 0.0195  |selisih| < 0,02 pada 98.0% sampel
+selisih berpasangan K=6 − K=5: rata2 0.0018  sd 0.0040  P2.5 -0.0076  P97.5 0.0100  |selisih| < 0,02 pada 100.0% sampel
+selisih berpasangan K=5 − K=4: rata2 0.0026  sd 0.0061  P2.5 -0.0061  P97.5 0.0162  |selisih| < 0,02 pada 99.5% sampel
+K dengan Silhouette tertinggi per sampel (tanpa ambang seri): {4: 45, 5: 35, 6: 120}
+K terpilih per sampel dengan aturan K39 (seri < 0,02 -> DBI terkecil): {4: 0, 5: 6, 6: 194}

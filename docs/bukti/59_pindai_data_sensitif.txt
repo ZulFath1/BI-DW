@@ -1,0 +1,28 @@
+# Bukti 59: pemindaian data sensitif pada berkas yang TIDAK diabaikan .gitignore (4 Des 2026)
+# Daftar berkas dihitung dari .gitignore tanpa git (188 berkas sebelum berkas bukti ini). Teks dan isi XML pptx/xlsx dicocokkan
+# dengan sheet Kader asli, nama posyandu di DWH, dan nilai rahasia .env. Hanya jumlah yang dicetak, bukan isinya.
+#
+# Cara membaca:
+#  - nama_kader=0 dan rahasia=[] di semua berkas: tidak ada nama kader (>= 2 kata) dan tidak ada kata sandi/kunci .env.
+#  - alamat=1: sel alamat di data asli hanya berisi nama kelurahan (wilayah publik), bukan alamat rumah.
+#  - nama_posyandu=1 pada laporan.js, ppt.js, pptx: "Lambung Mangkurat" (nama universitas) sama dengan nama satu posyandu.
+#  - nama_posyandu pada KEPUTUSAN.md, tahap_05, normalisasi.py, bukti 22: tiga nama posyandu sebagai contoh teknis, tanpa angka kinerja.
+#  - 16 digit pada Excel sampel: bagian angka desimal karangan, bukan NIK.
+# Keterbatasan: nama kader satu kata tidak dicocokkan karena bentrok dengan kata umum. 28 gambar diperiksa dengan mata:
+# tidak ada nama/alamat kader; screenshot dashboard memakai nama posyandu tersamar (K73). Riwayat git tidak diperiksa.
+
+nama kader unik (>=2 kata): 1261 | alamat: 1947 | nama posyandu: 950 | rahasia .env: 10
+data_sampel/source/Buku Data Agregat Kependudukan Kota Banjarmasin Semester 2 Tahun 2025.pdf: nama_kader=0 alamat=1 nama_posyandu=0 rahasia=[] pola={}
+data_sampel/source/eksternal/stunting_2024.html: nama_kader=0 alamat=1 nama_posyandu=0 rahasia=[] pola={}
+data_sampel/source/eksternal/stunting_2025.html: nama_kader=0 alamat=1 nama_posyandu=0 rahasia=[] pola={}
+data_sampel/source/Laporan Kunjungan Posyandu.xlsx: nama_kader=0 alamat=1 nama_posyandu=0 rahasia=[] pola={'NIK/16 digit': 2}
+docs/bukti/22_uji_dag_data_buruk_karantina.txt: nama_kader=0 alamat=0 nama_posyandu=1 rahasia=[] pola={}
+docs/KEPUTUSAN.md: nama_kader=0 alamat=0 nama_posyandu=1 rahasia=[] pola={}
+docs/laporan/generator/laporan.js: nama_kader=0 alamat=0 nama_posyandu=1 rahasia=[] pola={}
+docs/laporan/generator/ppt.js: nama_kader=0 alamat=0 nama_posyandu=1 rahasia=[] pola={}
+docs/laporan/PPT_UAS_BigData_Posyandu.pptx: nama_kader=0 alamat=0 nama_posyandu=1 rahasia=[] pola={}
+docs/laporan_tahap/tahap_05_transform.md: nama_kader=0 alamat=0 nama_posyandu=1 rahasia=[] pola={}
+etl/normalisasi.py: nama_kader=0 alamat=1 nama_posyandu=3 rahasia=[] pola={}
+sql/validasi/02_uji_view_rasio.sql: nama_kader=0 alamat=1 nama_posyandu=0 rahasia=[] pola={}
+tests/buat_data_sampel.py: nama_kader=0 alamat=1 nama_posyandu=0 rahasia=[] pola={}
+berkas teks diperiksa, berkas gambar dilihat manual: 28 | berkas dengan temuan: 13

@@ -1,0 +1,18 @@
+# Bukti 73_lake_metadata_checksum - dibuat 2026-12-13 16:03 +0800 dari stack utama (baca saja)
+# Perintah: docker compose exec -T -w /opt/airflow/project airflow-scheduler python -m tests.bukti_lampiran_lake 73
+$ s3.head_object(Bucket='raw', Key='internal_laporan_posyandu/2026-12-10/Laporan_Kunjungan_Posyandu.xlsx')
+ContentType   : application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+ContentLength : 2524269
+ETag          : "fdf971a545ea1a5aa7de94ccd56118fe"
+LastModified  : 2026-12-10 09:28:12+00:00
+VersionId     : ab85fa61-c6cd-457e-b6dc-d8f63d0632a4
+Metadata      :
+  lokasi-asal              = Laporan%20Kunjungan%20Posyandu.xlsx
+  sha256                   = f21c45b8000fa992f46cfc348fa942da88d51420d3df57cd1bd52af77159ebe5
+  sumber                   = internal_laporan_posyandu
+  waktu-ambil              = 2026-12-10T17:28:12.744230+08:00
+
+$ semua salinan Excel internal di raw zone dan checksum sha256 di metadata objek
+internal_laporan_posyandu/2026-11-15/Laporan_Kunjungan_Posyandu.xlsx  2,524,269  f21c45b8000fa992f46c…
+internal_laporan_posyandu/2026-11-16/Laporan_Kunjungan_Posyandu.xlsx  2,524,269  f21c45b8000fa992f46c…
+internal_laporan_posyandu/2026-12-10/Laporan_Kunjungan_Posyandu.xlsx  2,524,269  f21c45b8000fa992f46c…

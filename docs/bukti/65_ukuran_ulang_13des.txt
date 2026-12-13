@@ -1,0 +1,43 @@
+# Bukti 65 - Ukur ulang ukuran raw zone dan database DWH (13 Des 2026, stack utama, batch scheduled__2026-12-09T18:00:00+00:00)
+# Perintah (baca saja): docker compose exec -T -w /opt/airflow/project airflow-scheduler python -
+#   -> tests.ukur_performa.ukuran() + daftar objek bucket raw + pg_database_size / pg_total_relation_size
+# Satuan: fungsi mb() di tests/ukur_performa.py membagi dengan 1024*1024, jadi angka berlabel "MB" pada keluarannya
+# sebenarnya MiB. Laporan memakai MiB untuk angka hasil alat ini.
+
+## 3. Ukuran data per layer (keluaran ukuran(), label "MB" = MiB)
+bucket raw    :  19 objek, 38,05 MB (termasuk 1 objek uji/ 2,20 MB)
+bucket backup :  21 objek, 22,99 MB
+
+schema   tabel      baris  ukuran disk  tabel terbesar
+stg          5    110,154     45,04 MB  kunjungan_bulanan (106,020 baris, 43,01 MB)
+curated      8    120,587     42,32 MB  kunjungan_bulanan (106,020 baris, 37,00 MB)
+dq           5      1,737      0,80 MB  dq_log (1,278 baris, 0,44 MB)
+dw          12    115,871     38,21 MB  fact_kunjungan_bulanan (106,020 baris, 34,13 MB)
+mart        11    108,687     44,11 MB  kunjungan_posyandu_bulanan (106,020 baris, 42,36 MB)
+database DWH total (termasuk katalog): 179,72 MB
+database metadata Airflow: 11,83 MB
+backup lokal: 61,05 MB (7 dump database + mirror raw zone)
+
+## Isi raw zone per sumber
+e1_disdukcapil_agregat_2025s2     3 objek   26,06 MiB  (tanggal ingest 2026-11-15, 2026-11-16, 2026-12-10; sha256 2382f1bc0c8a878a... sama)
+e2_stunting_2024                  5 objek    1,07 MiB  (semua 2026-11-15)
+e2_stunting_2025                  7 objek    1,50 MiB  (semua 2026-11-15)
+internal_laporan_posyandu         3 objek    7,22 MiB  (tanggal ingest 2026-11-15, 2026-11-16, 2026-12-10; sha256 f21c45b8000fa992... sama)
+uji                               1 objek    2,20 MiB  (berkas uji data buruk, bukan data produksi)
+versioning bucket raw: Enabled
+
+## Angka eksak (byte)
+raw zone tanpa objek uji : 18 objek, 37.589.639 byte = 35,85 MiB
+database DWH total       : 188.447.767 byte = 179,72 MiB
+schema stg + curated     : 91.602.944 byte = 87,36 MiB
+schema dw + mart         : 86.319.104 byte = 82,32 MiB
+schema dw                : 40.067.072 byte = 38,21 MiB
+
+## Perbandingan dengan angka lama di laporan
+- "raw zone 17 objek, 26,95 MB" berasal dari bukti 31 (run ukur_x1, 16 Nov 2026) dan sudah TERMASUK 1 objek uji
+  (2,20 MiB), jadi objek produksi saat itu 16 objek, 24,75 MiB. Run terjadwal 10 Des 2026 menyimpan salinan baru Excel
+  (2.524.269 byte) dan PDF (9.108.359 byte) pada folder tanggal 2026-12-10 (isi identik, checksum sama):
+  16 + 2 = 18 objek, 24,75 MiB + 11,09 MiB = 35,85 MiB. Selisihnya terjelaskan seluruhnya.
+- "DWH 176 MB" berasal dari pengukuran ukur_x1 (bukti 31). Database sekarang 179,72 MiB; selisih berasal dari batch dan
+  log tambahan setelah run itu (dq.batch_log, dq.dq_log, mart.dashboard_refresh) serta ruang tabel yang belum di-vacuum.
+  Belum diverifikasi per tabel.

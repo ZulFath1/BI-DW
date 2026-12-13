@@ -93,7 +93,56 @@ def ukuran() -> None:
         print(f"backup lokal: {mb(tot)} ({len(dumps)} dump database + mirror raw zone)")
 
 
+QUERY = {
+    # OLAP di dw: KPI cakupan per kecamatan × tahun × kelompok (join fakta + 4 dimensi, filter K38)
+    "Q1 KPI cakupan kecamatan×tahun (dw, join 4 dimensi)": """
+        SELECT kl.nama_kecamatan, w.tahun, k.nama_kelompok, sum(f.cakupan)::numeric / nullif(sum(f.sasaran), 0)
+        FROM dw.fact_kunjungan_bulanan f JOIN dw.dim_waktu w USING (waktu_key)
+        JOIN dw.dim_posyandu p USING (posyandu_key) JOIN dw.dim_kelurahan kl ON kl.kelurahan_key = p.kelurahan_key
+        JOIN dw.dim_kelompok_sasaran k USING (kelompok_key)
+        WHERE f.status_key = 1 AND f.flag_anomali & 1 = 0 AND f.sasaran > 0 AND f.cakupan IS NOT NULL
+        GROUP BY 1, 2, 3""",
+    # Drill-down: cakupan bulanan per posyandu satu kecamatan, satu tahun
+    "Q2 drill-down posyandu×bulan satu kecamatan 2025 (dw)": """
+        SELECT p.posyandu_id, w.bulan, sum(f.cakupan), sum(f.sasaran)
+        FROM dw.fact_kunjungan_bulanan f JOIN dw.dim_waktu w USING (waktu_key)
+        JOIN dw.dim_posyandu p USING (posyandu_key) JOIN dw.dim_kelurahan kl ON kl.kelurahan_key = p.kelurahan_key
+        WHERE w.tahun = 2025 AND kl.nama_kecamatan = 'BANJARMASIN UTARA' AND f.kelompok_key = 2
+        GROUP BY 1, 2""",
+    # Query yang dipakai dashboard: anomali per puskesmas 2025 dari mart
+    "Q3 anomali per puskesmas 2025 (mart)": """
+        SELECT puskesmas, count(*) FILTER (WHERE flag_anomali > 0), count(*)
+        FROM mart.kunjungan_posyandu_bulanan WHERE tahun = 2025 AND status_key = 1 GROUP BY 1""",
+    # Baca agregat kecil yang sudah disiapkan mart
+    "Q4 baca KPI bulanan siap pakai (mart.kpi_cakupan_bulanan)": "SELECT * FROM mart.kpi_cakupan_bulanan",
+}
+
+
+def latensi(ulang: int = 5) -> None:
+    """Median waktu eksekusi query analitik (ms) dari `ulang` kali jalan; 1 jalan pemanasan tidak dihitung."""
+    import statistics
+    import time
+
+    print(f"\n## 4. Latensi query analitik (median {ulang} kali jalan, setelah 1 pemanasan)")
+    conn = buka_koneksi()
+    try:
+        with conn, conn.cursor() as cur:
+            for nama, sql in QUERY.items():
+                cur.execute(sql)
+                cur.fetchall()
+                t = []
+                for _ in range(ulang):
+                    t0 = time.perf_counter()
+                    cur.execute(sql)
+                    n = len(cur.fetchall())
+                    t.append((time.perf_counter() - t0) * 1000)
+                print(f"{nama:58} {statistics.median(t):9.1f} ms  ({n:,} baris hasil)")
+    finally:
+        conn.close()
+
+
 if __name__ == "__main__":
     print("# Performa & ukuran data — pipeline posyandu\n")
     durasi()
     ukuran()
+    latensi()

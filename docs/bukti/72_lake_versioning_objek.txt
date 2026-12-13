@@ -1,0 +1,37 @@
+# Bukti 72_lake_versioning_objek - dibuat 2026-12-13 16:03 +0800 dari stack utama (baca saja)
+# Perintah: docker compose exec -T -w /opt/airflow/project airflow-scheduler python -m tests.bukti_lampiran_lake 72
+$ s3.get_bucket_versioning(Bucket='raw')
+Status versioning: Enabled
+
+$ s3.list_objects_v2(Bucket='raw') dikelompokkan per sumber (folder pertama)
+sumber                           objek versi       ukuran
+----------------------------------------------------------
+e1_disdukcapil_agregat_2025s2        3     3    26,06 MiB
+e2_stunting_2024                     5     5     1,07 MiB
+e2_stunting_2025                     7     7     1,50 MiB
+internal_laporan_posyandu            3     3     7,22 MiB
+uji                                  1     1     2,20 MiB
+----------------------------------------------------------
+total                               19    19    38,05 MiB
+(objek di folder uji/ adalah berkas uji data buruk, bukan data produksi)
+
+$ daftar objek (sumber/tanggal_ingest/berkas)
+2026-11-15 12:10   9,108,359  e1_disdukcapil_agregat_2025s2/2026-11-15…ster_2_Tahun_2025.pdf
+2026-11-15 16:10   9,108,359  e1_disdukcapil_agregat_2025s2/2026-11-16…ster_2_Tahun_2025.pdf
+2026-12-10 09:28   9,108,359  e1_disdukcapil_agregat_2025s2/2026-12-10…ster_2_Tahun_2025.pdf
+2026-11-15 12:11     224,296  e2_stunting_2024/2026-11-15/201103_stunting_2024.html
+2026-11-15 12:13     224,296  e2_stunting_2024/2026-11-15/201353_stunting_2024.html
+2026-11-15 12:23     224,296  e2_stunting_2024/2026-11-15/202350_stunting_2024.html
+2026-11-15 15:28     224,296  e2_stunting_2024/2026-11-15/232842_stunting_2024.html
+2026-11-15 12:10     224,296  e2_stunting_2024/2026-11-15/stunting_2024.html
+2026-11-15 12:11     224,325  e2_stunting_2025/2026-11-15/201103_stunting_2025.html
+2026-11-15 12:13     224,325  e2_stunting_2025/2026-11-15/201353_stunting_2025.html
+2026-11-15 12:21     224,325  e2_stunting_2025/2026-11-15/202107_stunting_2025.html
+2026-11-15 12:23     224,325  e2_stunting_2025/2026-11-15/202350_stunting_2025.html
+2026-11-15 12:25     224,325  e2_stunting_2025/2026-11-15/202507_stunting_2025.html
+2026-11-15 15:28     224,325  e2_stunting_2025/2026-11-15/232843_stunting_2025.html
+2026-11-15 12:10     224,325  e2_stunting_2025/2026-11-15/stunting_2025.html
+2026-11-15 12:10   2,524,269  internal_laporan_posyandu/2026-11-15/Lap…njungan_Posyandu.xlsx
+2026-11-15 16:10   2,524,269  internal_laporan_posyandu/2026-11-16/Lap…njungan_Posyandu.xlsx
+2026-12-10 09:28   2,524,269  internal_laporan_posyandu/2026-12-10/Lap…njungan_Posyandu.xlsx
+2026-11-15 16:19   2,305,419  uji/internal_laporan_posyandu/2026-11-16…n_uji_data_buruk.xlsx
